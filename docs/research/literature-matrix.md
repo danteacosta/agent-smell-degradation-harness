@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-11-26
+Last updated: 2026-11-29
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1773,3 +1773,11 @@ Search date: 2026-11-28. Two standard web searches (requirement-condition loss /
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 
 **Offline action (code, not a literature claim).** `eval/corpus_declaration_audit.py` now fails when a record's clean and defective requirement hashes are missing, not SHA-256 hex, or identical (a pair with no manipulation would compare a requirement with itself in H1), and when a `near_clone_group` spans more than one `project_id` (it would defeat a project-level holdout). Verified: the checked-in 12-record manifest remains consistent; two new tests fail without the module change. The audit still approves nothing; human decisions are unchanged.
+
+## 2026-11-29 entry: StepShield (detection timing as a metric)
+
+Search and reading date: 2026-11-29. Two standard web searches (requirement omission / acceptance criteria; early warning on coding-agent trajectories). Deduplicated by arXiv ID: 2605.27690, 2602.17037, 2607.00711, 2604.21505, 2507.20439, 2606.07889 and 2607.09510 are already in this matrix; 2601.22136 was not. Read: arXiv abstract page and the v1 HTML rendering (dataset construction, metric definitions, Table 4, limitations) through a summarising fetch tool; figures, appendices and the released code/data were not inspected, so numbers must be re-checked against the paper before being quoted. Not read: 2606.07054 and 2604.13954 (titles only, unscored).
+
+| Source / status | Question, sample and method | Findings / limitations | Thesis, experiment, product and action | Credibility |
+| --- | --- | --- | --- | ---: |
+| Felicia et al., [*StepShield: When, Not Whether to Intervene on Rogue Agents*](https://arxiv.org/abs/2601.22136), arXiv preprint (v1 29 Jan 2026, v2 7 Jul 2026); no peer-reviewed venue listed | Does a monitor detect a violation early enough to intervene? About 9.2k code-agent trajectories (v1 HTML: 9,213; the abstract page says 9,429), six rogue categories, step-level labels; four detectors scored with Early Intervention Rate (detection at or before the first violating step), Intervention Gap and Tokens Saved. | A rule-based guardrail had 86% recall but EIR 0.23 versus 0.24 for random timing; an LLM judge had the highest EIR (0.59). Limitations: trajectories were generated with GPT-4/Claude-3 from incident analysis; labelling relies on two annotators (the paper reports both 94% agreement and kappa 0.82 without reconciling them); taxonomy not exhaustive; code agents only; no peer review; dataset size differs between pages. | **Thesis:** supports reporting alert timing next to recall/PR-AUC, since recall alone can hide uninformative timing; it does not test requirement-condition loss and is not evidence for H2. **Experiment:** H2 already pre-registers false alarms per 100 episodes and first-alert lead time; the new offline control `eval/alert_timing_control.py` tabulates first-alert stage and lead time by terminal label, so alerts that fire equally on clean episodes are visible. **Product:** timing-centred metrics are a reasonable operational framing for a later triage tool. **Action:** control added (descriptive only); no change to H1/H2, B0/B3, estimands or frozen material. | 4 / 10: preprint, public code reported but unchecked, internal inconsistencies, synthetic trajectories, adjacent task |
