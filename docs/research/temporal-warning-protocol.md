@@ -1216,3 +1216,38 @@ independently establish absence of exposure, shared source content or later
 provider updates. Any future corpus use requires source/license review,
 project grouping, exposure screening and explicit human admission. Product
 adapter interoperability remains separate from H1/H2 validation.
+
+
+## Keep invalid reference material out of blinded outcome packets — 2026-11-29
+
+Primary outcome reference constraints must be nonempty strings. The task
+constructor, record-to-task preparation and exported-payload validator now
+reject nulls, booleans, numbers, nested lists and objects instead of accepting
+their string representations. In particular, an object containing experimental
+metadata cannot become an annotator-visible reference through automatic
+stringification. Existing text references, including the single-string input
+form and Unicode content, retain their original wording.
+
+Fifteen regressions reproduce the previous acceptance of nontext references at
+three boundaries. Two positive controls preserve valid reference content.
+All 51 affected tests pass, including annotation rubric checks and the complete
+candidate-freeze consistency test. Only the annotation module's hash changes in
+the candidate freeze; status, other hashes and inventory remain unchanged.
+This is input integrity, not verification that a textual condition is correct,
+authoritative, independent or adequately blinded. Human corpus/reference review
+and label-quality checks remain required.
+
+### Verification activity is not evidence of condition preservation
+
+[Akour et al.](https://doi.org/10.3390/computers15110825) separate model-visible
+feedback from held-out evaluation and report no significant adjusted workflow
+contrast in their small code-generation study. This is not equivalence or a
+test of our temporal hypothesis.
+
+For our existing design, keep feedback, detector features and blind terminal
+reference material in their declared planes. Tool calls, repairs and richer
+traces remain process measures; observed preservation of each predeclared
+condition requires independent assessment of the fixed T4 artifact. Do not
+import the paper's workflow effects, task labels or statistical model into
+H1/H2. For product evaluation, assess operational effort and independently
+measured benefit separately.

@@ -1837,3 +1837,26 @@ regressions reproduce omitted-file acceptance before the fix; all 27 freeze
 tests pass afterward. The real candidate manifest and the intervening human/
 collaborator hash correction are preserved. The source above informs the
 comparability/contamination boundary, not this independently reproduced bypass.
+
+
+## 2026-11-29 — Reference integrity and independent outcome evaluation
+
+Search/read: 2026-11-29. Screened requirement defects/acceptance generation,
+agent-process evaluation, provenance/telemetry, grouped empirical methods and
+product benefit/cost. Deduplicated by DOI/title. Read the new publisher abstract,
+design, oracle separation, analysis, results and threats. The Broken Clock paper
+remains a lead: full text was inaccessible, so no findings were incorporated.
+Previously entered RE sources resurfaced without a verified update.
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Akour, Al-Omari and Alzoubi, [From Generation to Verification: A Reproducible Empirical Study of Verification-Guided LLM Workflows for Software Engineering](https://doi.org/10.3390/computers15110825), Computers 15(11):825, 2026-11-12; peer-reviewed journal | Does richer verification improve held-out code correctness? 20 HumanEval+/MBPP+ tasks, five workflows, three configurations; 300 planned runs, 292 complete. Task-intercept GLMM, five Holm-adjusted contrasts and missing-outcome sensitivity analysis. | No adjusted contrast reached significance; this does not establish equivalence. Small task diversity, unequal repair opportunities, concentrated timeouts and a postlaunch timeout amendment limit inference. | Thesis: process activity differs from preservation. Experiment: retain independent terminal evidence; no imported labels, effects or GLMM adoption. Product: measure effort and benefit separately. Action: protocol boundary; reference-input fix independently reproduced. | 7/10: peer-reviewed, explicit controls and available replication package; restricted tasks/configurations and no independent rerun here. |
+
+Independent implementation follow-through: reject nontext reference constraints
+before primary blinded outcome packets are exported. Fifteen regression cases
+fail against the old constructor/preparation/validator; 51 affected tests pass
+after correction, including two valid-text controls and candidate-freeze
+consistency. The candidate manifest updates only the changed module hash and
+remains candidate. This does not supply human-reviewed references, annotations,
+provider qualification or launch authorization; the engineering plan remains
+no_go with 12 blockers, zero reviewed intents and zero qualified providers.

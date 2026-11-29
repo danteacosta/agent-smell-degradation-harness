@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import pytest
 
 from label_plane.annotation_protocol import freeze_blinded_tasks
 
@@ -63,3 +64,33 @@ def test_primary_outcome_packets_show_artifact_and_reference_without_condition()
     assert "oracle_label" not in tasks[0]
     assert "model_id" not in tasks[0]
     assert "artifact" not in tasks[0]
+
+
+@pytest.mark.parametrize('value', [None, False, 3, {'variant':'defective','oracle_label':'severe'}, ['nested']])
+@pytest.mark.parametrize('boundary', ['constructor', 'record', 'payload'])
+def test_primary_reference_constraints_reject_nontext_without_stringifying(value, boundary):
+    from label_plane.annotation_protocol import (
+        BlindedOutcomeTask, freeze_blinded_outcome_tasks, validate_blinded_outcome_payload,
+    )
+    with pytest.raises(ValueError, match='reference constraints'):
+        if boundary == 'constructor':
+            BlindedOutcomeTask(item_id='e-1',generated_acceptance_criteria='Reject expired requests.',
+                               reference_constraints=(value,))
+        elif boundary == 'record':
+            freeze_blinded_outcome_tasks([{'episode_id':'e-1',
+                'generated_acceptance_criteria':'Reject expired requests.',
+                'reference_constraints':[value]}])
+        else:
+            payload=BlindedOutcomeTask(item_id='e-1',generated_acceptance_criteria='Reject expired requests.',
+                reference_constraints=('Reject expired requests.',)).to_annotation_payload()
+            payload['reference_constraints']=[value]
+            validate_blinded_outcome_payload(payload)
+
+
+@pytest.mark.parametrize('references', ['Reject after five minutes.', ['Reject after five minutes.','Preserve café names.']])
+def test_primary_text_references_preserve_original_content(references):
+    from label_plane.annotation_protocol import freeze_blinded_outcome_tasks
+    tasks,_=freeze_blinded_outcome_tasks([{'episode_id':'e-1',
+        'generated_acceptance_criteria':'Reject expired requests.',
+        'independent_reference_constraints':references}])
+    assert tasks[0]['reference_constraints'] == ([references] if isinstance(references,str) else references)
