@@ -93,6 +93,20 @@ def audit_corpus_declarations(plan: Mapping[str, Any], manifest: Mapping[str, An
             discrepancies.append(f"{rid}: clean/defective requirement hash missing or not a SHA-256 hex digest")
         elif clean == defective:
             discrepancies.append(f"{rid}: clean and defective requirement hashes are identical (no manipulation)")
+    # Exact-duplicate leakage: one requirement text (by hash) appearing in two records, as
+    # either side of a pair, is a duplicate unit that a project-level holdout cannot separate
+    # and that counts one requirement twice in clustered inference.
+    hash_owners: dict[str, set[str]] = {}
+    for r in records:
+        for key in ("clean_requirement_sha256", "defective_requirement_sha256"):
+            h = r.get(key)
+            if isinstance(h, str) and _SHA256.match(h):
+                hash_owners.setdefault(h, set()).add(str(r.get("source_intent_id")))
+    for h, owners in sorted(hash_owners.items()):
+        if len(owners) > 1:
+            discrepancies.append(
+                f"requirement hash {h[:12]}... is shared by records {sorted(owners)}; exact duplicate across records"
+            )
     # Leakage: a near-clone group that spans projects defeats a project-level holdout.
     group_projects: dict[str, set[str]] = {}
     for r in records:
