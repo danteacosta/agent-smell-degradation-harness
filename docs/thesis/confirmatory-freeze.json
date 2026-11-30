@@ -19,7 +19,7 @@
     "eval/sample_gate.py": "d81b27c7acd59a9ad8a1b6410fc645aebdf10f7204c7bae9a756c1848dd315ec",
     "eval/splits.py": "814210b0d9e93aa86c3c2829ec07cb724fd67c2a00f745af6a3e64771b155567",
     "feature_plane/deployable.py": "bd43b233acc233579b3390bcc7e4dbe3eadfd698f9dd3a5735b07e2a31ab6412",
-    "label_plane/annotation_protocol.py": "c3e5d3b2105e9096ca2512dfd3763b8bd28659a53d5539fafc12ee39526daf66",
+    "label_plane/annotation_protocol.py": "0584bc48529fd22ee4fa483d58bb9f0bd85a88a3eba5e9237051d6989ed21111",
     "label_plane/human_annotation/__init__.py": "b048886be6c9569885b79309b376f9d17370f5839ba21d720cf28a0d6cfcbca6",
     "protocol/irr.py": "7d77dda680ff36f1b63058797249944ac864bb25f64c5aeb162b88aca9bfd747",
     "protocol/power.py": "1294a4eb2b5bc294e6bd2b7e0ebbab67ac05eb3067eefd941c8d3a54996db624",

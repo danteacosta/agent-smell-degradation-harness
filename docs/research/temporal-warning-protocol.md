@@ -1251,3 +1251,30 @@ condition requires independent assessment of the fixed T4 artifact. Do not
 import the paper's workflow effects, task labels or statistical model into
 H1/H2. For product evaluation, assess operational effort and independently
 measured benefit separately.
+
+
+## Preserve item identity in double-annotation assignments — 2026-11-30
+
+Both requirement and primary-outcome packet preparation now require the selected
+`episode_id` (or fallback `item_id`) to be a nonempty string without leading or
+trailing whitespace. Previously, assignment selection stripped/stringified IDs
+while annotator payloads could retain another representation. A selected item
+could therefore fail to receive its duplicate assignment. Invalid IDs now fail
+before export; valid Unicode IDs and existing selection policy remain intact.
+This validation applies to the two batch preparation functions, not every
+standalone constructor or downstream consumer.
+
+Twenty invalid-ID regressions fail against the previous implementation. Two
+positive controls verify exact agreement between selected duplicate IDs and
+visible packet IDs, including row-order invariance. All 73 affected annotation,
+rubric and freeze tests pass. The candidate manifest changes only the annotation
+module hash and remains candidate. This removes an assignment-integrity defect;
+it neither supplies independent annotators nor establishes annotation agreement.
+
+### Goal similarity is not a condition-preservation label
+
+[Arnaudo et al.](https://doi.org/10.1145/3816483.3818228), a Prompt-SE workshop
+paper, evaluate goal extraction using embedding matching. Such scores and
+generator-critic feedback cannot substitute for our blind constraint-level
+assessment. Retain this as adjacent context; no hypothesis, corpus or metric
+change follows.

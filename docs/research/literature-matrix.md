@@ -1860,3 +1860,26 @@ consistency. The candidate manifest updates only the changed module hash and
 remains candidate. This does not supply human-reviewed references, annotations,
 provider qualification or launch authorization; the engineering plan remains
 no_go with 12 blockers, zero reviewed intents and zero qualified providers.
+
+
+## 2026-11-30 — Annotation assignment integrity and goal-extraction context
+
+Search/read: 2026-11-30. Screened requirement defects and LLM-assisted RE,
+agent-process evaluation, provenance/observability, grouped methods and product
+workflows. Deduplicated by DOI/title against this matrix. Read the new paper's
+abstract, pipeline, evaluation, results and limitations in the author postprint
+(arXiv:2604.22207v2); checked the official Prompt-SE program for venue status.
+Previously entered sources without relevant updates were not duplicated.
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Arnaudo et al., [Evaluating LLM-Based Goal Extraction in Requirements Engineering: Prompting Strategies and Their Limitations](https://doi.org/10.1145/3816483.3818228), 2026; Prompt-SE workshop proceedings associated with EASE, not the main research track; [postprint read](https://arxiv.org/abs/2604.22207v2) | Goal extraction under prompting/critique variants; four projects, 20 actors, 24 high-level and 82 low-level reference goals; GPT-4/Llama pipeline, BERT embedding matching. | Reports low-level similarity-based F1 0.61, not accuracy; README proxies, functional scope, example bias and deferred repeated runs restrict inference. | Thesis: similarity differs from condition preservation. Experiment: retain blind constraint labels and stochastic repetitions. Product: analyst assistance only. Action: protocol boundary; no imported labels/effect or redesign. | 6/10: workshop publication, explicit method/replication material; small sample, proxy metrics and untested stability. |
+
+Independent implementation follow-through: annotation batch preparation rejects
+noncanonical/nontext selected IDs before duplicate selection and packet export.
+Twenty regressions reproduce the prior acceptance; two controls verify actual
+duplicate assignments, valid Unicode and row-order invariance. All 73 affected
+tests pass, including candidate-freeze consistency. The source supplies adjacent
+evaluation context, not evidence for this independently reproduced code defect.
+Corpus/reference review, independent annotation, provider qualification and
+runtime authorization remain human gates.

@@ -287,9 +287,10 @@ def freeze_blinded_tasks(
     rows = [dict(record) for record in records]
     if not rows:
         raise ValueError("annotation packet preparation requires records")
-    item_ids = [str(row.get("episode_id") or row.get("item_id") or "").strip() for row in rows]
-    if any(not item_id for item_id in item_ids) or len(set(item_ids)) != len(item_ids):
-        raise ValueError("annotation records require unique, non-empty item IDs")
+    item_ids = [row.get("episode_id") or row.get("item_id") or "" for row in rows]
+    if any(not isinstance(item_id, str) or not item_id or item_id != item_id.strip()
+           for item_id in item_ids) or len(set(item_ids)) != len(item_ids):
+        raise ValueError("annotation records require unique, canonical non-empty string item IDs")
     duplicate_ids = set(select_duplicate_subset(item_ids, fraction=fraction, seed=seed))
     tasks = [
         BlindedAnnotationTask.from_record(
@@ -324,9 +325,10 @@ def freeze_blinded_outcome_tasks(
     rows = [dict(record) for record in records]
     if not rows:
         raise ValueError("outcome annotation preparation requires records")
-    item_ids = [str(row.get("episode_id") or row.get("item_id") or "").strip() for row in rows]
-    if any(not item_id for item_id in item_ids) or len(set(item_ids)) != len(item_ids):
-        raise ValueError("outcome records require unique, non-empty item IDs")
+    item_ids = [row.get("episode_id") or row.get("item_id") or "" for row in rows]
+    if any(not isinstance(item_id, str) or not item_id or item_id != item_id.strip()
+           for item_id in item_ids) or len(set(item_ids)) != len(item_ids):
+        raise ValueError("outcome records require unique, canonical non-empty string item IDs")
     duplicate_ids = set(select_duplicate_subset(item_ids, fraction=fraction, seed=seed))
     tasks = [
         BlindedOutcomeTask.from_record(
