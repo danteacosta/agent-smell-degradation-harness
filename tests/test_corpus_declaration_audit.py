@@ -100,3 +100,11 @@ def test_near_clone_group_spanning_projects_is_a_leakage_discrepancy() -> None:
     other["near_clone_group"] = m["records"][0]["near_clone_group"]
     report = audit_corpus_declarations(PLAN, m)
     assert any("holdout would leak" in d for d in report["discrepancies"])
+
+
+def test_requirement_hash_shared_between_records_is_flagged() -> None:
+    m = copy.deepcopy(MANIFEST)
+    m["records"][1]["clean_requirement_sha256"] = m["records"][0]["defective_requirement_sha256"]
+    report = audit_corpus_declarations(PLAN, m)
+    assert not report["consistent"]
+    assert any("exact duplicate across records" in d for d in report["discrepancies"])
