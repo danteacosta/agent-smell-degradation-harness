@@ -13,6 +13,8 @@ def load_annotations(path: Path | str) -> list[dict[str, str]]:
     rows: list[dict[str, str]] = []
     with Path(path).open(encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
+        if reader.fieldnames is not None and len(set(reader.fieldnames)) != len(reader.fieldnames):
+            raise ValueError("annotation file has duplicate column names")
         required = {"episode_id", "mode", "severity"}
         if reader.fieldnames is None or not required.issubset(set(reader.fieldnames)):
             missing = required - set(reader.fieldnames or [])

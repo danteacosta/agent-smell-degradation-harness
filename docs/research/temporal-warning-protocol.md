@@ -1278,3 +1278,34 @@ paper, evaluate goal extraction using embedding matching. Such scores and
 generator-critic feedback cannot substitute for our blind constraint-level
 assessment. Retain this as adjacent context; no hypothesis, corpus or metric
 change follows.
+
+
+## Reject ambiguous CSV annotation columns before agreement analysis — 2026-12-01
+
+The CSV reader in `protocol.irr.load_annotations`, also used by
+`compare_annotations`, now rejects repeated header names before consuming rows.
+Python's dictionary CSV reader previously kept the last value, silently
+discarding an earlier identity or judgment. A synthetic two-item example with
+a repeated `mode` column produced perfect apparent agreement after overwriting
+the original opposite judgments. The reader now fails instead.
+
+The check applies to all exact duplicate header names, including optional
+metadata, even when repeated values happen to agree. Unique optional columns,
+reordered headers, quoted delimiters and Unicode values remain supported.
+This is a CSV input-integrity check, not certification of annotation custody,
+rater independence, reference validity or complete review coverage. It does
+not alter the primary IRR statistic, measurement level, thresholds or bootstrap,
+nor does it change other annotation input formats.
+
+Nine new regressions fail against the old implementation; a valid-CSV control
+passes before and after. All 118 affected IRR, annotation and freeze tests pass.
+Only the IRR module hash changes in the candidate freeze; status remains
+`candidate`. Readiness remains `no_go` with 12 blockers, zero reviewed intents
+and zero qualified providers. No provider execution or collection authorization.
+
+### Separate reporting adequacy from annotation validity
+
+[Al-Khalifa's AACL-IJCNLP survey](https://doi.org/10.18653/2026.aacl-long.27)
+finds weak agreement in its own reporting audit. Treat checklist completeness
+as documentation, not label validation. Preserve independent judgments and
+pilot rubric interpretation before adjudication; retain our frozen metric policy.

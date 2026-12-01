@@ -235,3 +235,46 @@ def test_primary_irr_policy_rejects_post_hoc_measurement_level_choice():
     }
     with pytest.raises(ValueError, match="level_of_measurement"):
         validate_primary_irr_policy(ambiguous)
+
+
+@pytest.mark.parametrize("column", ["episode_id", "mode", "severity", "notes"])
+@pytest.mark.parametrize("conflicting", [False, True])
+def test_annotation_csv_rejects_duplicate_headers(tmp_path, column, conflicting):
+    import csv
+
+    path = tmp_path / "annotations.csv"
+    values = {"episode_id": "e-1", "mode": "preserved", "severity": "none", "notes": "original"}
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow([*values, column])
+        writer.writerow([*values.values(), "replacement" if conflicting else values[column]])
+    with pytest.raises(ValueError, match="duplicate.*column"):
+        load_annotations(path)
+
+
+def test_duplicate_header_cannot_manufacture_perfect_agreement(tmp_path):
+    first = tmp_path / "first.csv"
+    second = tmp_path / "second.csv"
+    first.write_text(
+        "episode_id,mode,severity,mode\ne-1,lost,none,preserved\ne-2,preserved,severe,lost\n",
+        encoding="utf-8",
+    )
+    second.write_text("episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate.*column"):
+        compare_annotations(first, second)
+
+
+def test_annotation_csv_preserves_unique_reordered_headers_and_quoted_values(tmp_path):
+    path = tmp_path / "annotations.csv"
+    path.write_text(
+        'notes,severity,episode_id,mode\n"quoted, note",none,"épisode,1",preserved\n'
+        'reviewed,severe,épisode-2,lost\n', encoding="utf-8",
+    )
+    assert load_annotations(path) == [
+        {"episode_id": "épisode,1", "mode": "preserved", "severity": "none"},
+        {"episode_id": "épisode-2", "mode": "lost", "severity": "severe"},
+    ]
+    result = compare_annotations(path, path)
+    assert result["n_items"] == 2
+    assert result["mode_agreement"] == result["severity_agreement"] == 1.0
+

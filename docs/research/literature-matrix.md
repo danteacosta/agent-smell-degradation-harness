@@ -1883,3 +1883,28 @@ tests pass, including candidate-freeze consistency. The source supplies adjacent
 evaluation context, not evidence for this independently reproduced code defect.
 Corpus/reference review, independent annotation, provider qualification and
 runtime authorization remain human gates.
+
+
+## 2026-12-01 — Unambiguous annotation inputs and reporting validity
+
+Search/read: 2026-12-01. Screened requirements defects and LLM-assisted RE,
+software-agent process evaluation, provenance/observability, empirical methods
+and product integration. Deduplicated by DOI/title. Read Al-Khalifa's publisher
+abstract and PDF methods, extraction coverage, results, compliance audit and
+limitations. Previously incorporated RE and trajectory sources were not
+duplicated. James's LREC guidance was screened as a complementary lead; its
+recommendations were not adopted in this revision. HITL-IDR's search metadata
+indicates a future issue; no findings were incorporated.
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Hend Al-Khalifa, [Twenty-Five Years of Inter-Annotator Agreement in NLP: A Systematic Survey of Trends, Metrics, and Reporting Practices](https://doi.org/10.18653/2026.aacl-long.27), AACL-IJCNLP 2026 long paper, pp. 579–602; peer-reviewed proceedings | Reporting practice: 665 keyword-selected papers, 549 parsed PDFs; regex extraction/topic mapping; separate four-rater audit of 50 papers. | Reporting audit lacks strong agreement. Selection limits generality; Table 2 includes abstract fallbacks while limitations describe them differently. Do not import omission-prevalence estimates. | Thesis: reporting is not validity. Experiment: pilot rubric interpretation; preserve independent labels. Product: checklist completion is not semantic approval. Action: protocol boundary; no metric/threshold change. | 6/10: peer-reviewed, disclosed extraction and artifact; fallback inconsistencies, selected corpus and weak audit reliability constrain claims. |
+
+Independent implementation follow-through: reject exact duplicate CSV headers
+before agreement analysis can silently overwrite judgments. Nine regressions
+reproduce acceptance by the previous reader, including a synthetic manufactured
+perfect-agreement case; one control preserves valid quoted/Unicode CSV with
+reordered unique columns. All 118 affected tests pass. Only the IRR module hash
+changes in the candidate manifest. This independently reproduced parsing defect
+is not a result demonstrated by the survey. Human corpus/rubric review,
+independent annotation, qualified providers and runtime authorization remain open.
