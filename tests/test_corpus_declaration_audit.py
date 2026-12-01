@@ -108,3 +108,13 @@ def test_requirement_hash_shared_between_records_is_flagged() -> None:
     report = audit_corpus_declarations(PLAN, m)
     assert not report["consistent"]
     assert any("exact duplicate across records" in d for d in report["discrepancies"])
+
+
+def test_llm_only_clean_variant_realism_is_a_distinct_warning() -> None:
+    report = audit_corpus_declarations(PLAN, MANIFEST)
+    assert any(w.startswith("clean_variant_realism_llm_only") for w in report["warnings"])
+    m = copy.deepcopy(MANIFEST)
+    for r in m["records"]:
+        r["manipulation_check"]["reviewer_id"] = "human-annotator-1"
+    report = audit_corpus_declarations(PLAN, m)
+    assert not any(w.startswith("clean_variant_realism_llm_only") for w in report["warnings"])

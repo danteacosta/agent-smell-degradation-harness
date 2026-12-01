@@ -83,6 +83,30 @@ def audit_corpus_declarations(plan: Mapping[str, Any], manifest: Mapping[str, An
             "llm_only_manipulation_review: every manipulation check is by an LLM panel "
             f"({sorted(reviewers)}); human audit and independence remain open decisions"
         )
+        rated = [
+            r for r in records
+            if isinstance(r.get("manipulation_check"), Mapping)
+            and r["manipulation_check"].get("clean_variant_realistic") is True
+        ]
+        if rated:
+            warnings.append(
+                "clean_variant_realism_llm_only: all "
+                f"{len(rated)} clean_variant_realistic ratings come from an LLM panel; no practitioner "
+                "realism rating exists (cf. Unterbusch et al., ICSE 2027): external-validity threat, "
+                "whether a human realism audit is required is an open advisor decision"
+            )
+        rated = [
+            r for r in records
+            if isinstance(r.get("manipulation_check"), Mapping)
+            and r["manipulation_check"].get("clean_variant_realistic") is True
+        ]
+        if rated:
+            warnings.append(
+                f"clean_variant_realism_llm_only: all {len(rated)} clean_variant_realistic ratings come "
+                "from an LLM panel; no practitioner realism rating exists (cf. Unterbusch et al., ICSE "
+                "2027): external-validity threat; whether a human realism audit is required is an open "
+                "advisor decision"
+            )
     # Pair integrity: a clean/defective pair whose hashes are missing, malformed or equal
     # carries no manipulation, so H1 would compare a requirement with itself.
     for r in records:
