@@ -278,3 +278,38 @@ def test_annotation_csv_preserves_unique_reordered_headers_and_quoted_values(tmp
     assert result["n_items"] == 2
     assert result["mode_agreement"] == result["severity_agreement"] == 1.0
 
+
+@pytest.mark.parametrize("extra_cells", [",discarded judgment", ",", ",lost,severe"])
+@pytest.mark.parametrize("entry_point", ["load", "compare"])
+def test_annotation_csv_rejects_surplus_cells_before_analysis(tmp_path, extra_cells, entry_point):
+    path = tmp_path / "annotations.csv"
+    path.write_text(
+        "episode_id,mode,severity\ne-1,preserved,none" + extra_cells + "\ne-2,lost,severe\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="row 2.*column count"):
+        if entry_point == "load":
+            load_annotations(path)
+        else:
+            compare_annotations(path, path)
+
+
+def test_annotation_csv_rejects_missing_optional_cell(tmp_path):
+    path = tmp_path / "annotations.csv"
+    path.write_text("episode_id,mode,severity,notes\ne-1,preserved,none\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="row 2.*column count"):
+        load_annotations(path)
+
+
+def test_annotation_csv_preserves_explicit_empty_optional_and_multiline_quoted_cell(tmp_path):
+    path = tmp_path / "annotations.csv"
+    path.write_text(
+        'episode_id,mode,severity,notes\ne-1,preserved,none,\n'
+        'e-2,lost,severe,"comma, and\nnewline"\n', encoding="utf-8",
+    )
+    assert load_annotations(path) == [
+        {"episode_id": "e-1", "mode": "preserved", "severity": "none"},
+        {"episode_id": "e-2", "mode": "lost", "severity": "severe"},
+    ]
+    assert compare_annotations(path, path)["n_items"] == 2
+

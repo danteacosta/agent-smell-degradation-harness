@@ -1908,3 +1908,28 @@ reordered unique columns. All 118 affected tests pass. Only the IRR module hash
 changes in the candidate manifest. This independently reproduced parsing defect
 is not a result demonstrated by the survey. Human corpus/rubric review,
 independent annotation, qualified providers and runtime authorization remain open.
+
+
+## 2026-12-02 — CSV row integrity and industrial smell perceptions
+
+Search/read: 2026-12-02. Screened requirement defects/LLM-assisted RE,
+software-agent process evaluation, provenance/observability, empirical methods
+and product integration. Deduplicated by DOI/title. Read the new journal
+article's abstract, sampling, interview/survey design, analysis, findings,
+discussion and validity threats in the institutional publisher PDF, after
+transient access errors. Previously incorporated process/provenance sources
+were not duplicated. Marketing and search snippets were not used for scientific
+claims.
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Gentili and Falessi, [Practitioners' perceptions on requirements smells](https://doi.org/10.1016/j.infsof.2025.107823), Information and Software Technology 187:107823, 2025; peer-reviewed journal | Frequency, severity and effects as perceived at MBDA Italy: ten interviews; 58 retained survey responses from 122 invited (73 responded); ranking, mixed-model/rank tests and correspondence analysis. | Perceptions differ by smell/context; one firm, self-report, taxonomy changes and nonresponse limit inference. No measured causal downstream effect. | Thesis: motivation, not H1/H2 evidence. Experiment: retain condition-specific outcomes. Product: validate context and impact with users. Action: protocol boundary; no imported prevalence, ranking or metric. | 7/10: peer-reviewed, explicit design/appendices and threats; selected industrial context and perception outcomes restrict transfer. |
+
+Independent implementation follow-through: the CSV loader rejects surplus cells
+and absent optional cells instead of silently discarding or accepting them.
+Seven regressions fail against the old reader; a valid multiline/quoted CSV
+control passes before and after. All 126 affected tests pass, including
+candidate-freeze consistency. Only the IRR module hash changes; status remains
+candidate. The paper motivates the construct boundary, not this independently
+reproduced parser defect. Corpus/reference approval, independent labels, provider
+qualification and runtime authorization remain human dependencies.

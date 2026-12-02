@@ -1309,3 +1309,35 @@ and zero qualified providers. No provider execution or collection authorization.
 finds weak agreement in its own reporting audit. Treat checklist completeness
 as documentation, not label validation. Preserve independent judgments and
 pilot rubric interpretation before adjudication; retain our frozen metric policy.
+
+
+## Reject annotation CSV rows whose width differs from the header — 2026-12-02
+
+The existing CSV annotation loader now rejects surplus cells and absent cells
+in declared optional columns. Previously, `csv.DictReader` stored surplus cells
+under a null key and the loader discarded them when selecting required fields.
+A row carrying an extra judgment could therefore enter agreement analysis
+without exposing that content. A missing optional cell was likewise silently
+accepted. Missing or blank required values retain their existing rejection.
+
+An explicitly empty optional field remains valid; an absent field is a
+structural mismatch. Correctly quoted commas and multiline content remain
+valid. No input is repaired, truncated or overwritten. The check covers
+`protocol.irr.load_annotations` and its comparison helper, not every annotation
+format or semantic validation. It changes no agreement formula, policy,
+threshold, sampling unit or primary outcome.
+
+Seven new regression cases fail against the previous implementation; one valid
+CSV control passes before and after. All 126 affected IRR, annotation and
+candidate-freeze tests pass. Only the IRR module hash changes in the candidate
+manifest; its status remains `candidate`. The engineering readiness audit
+still returns `no_go`: 12 blockers, zero reviewed intents and zero qualified
+providers. No collection authorization or provider execution occurred.
+
+### Industrial smell perceptions do not establish downstream effects
+
+[Gentili and Falessi](https://doi.org/10.1016/j.infsof.2025.107823) report
+context-dependent practitioner perceptions. Use this as motivation for
+construct-specific measurement, not causal validation. Retain independent
+constraint-loss labels; neither perceived severity nor operational activity
+becomes H1/H2 evidence or validated product prioritization.

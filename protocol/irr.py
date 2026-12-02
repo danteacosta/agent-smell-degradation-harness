@@ -23,6 +23,8 @@ def load_annotations(path: Path | str) -> list[dict[str, str]]:
         for line, row in enumerate(reader, start=2):
             if any(row[key] is None or not row[key].strip() for key in required):
                 raise ValueError(f"annotation row {line} has blank or missing required values")
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"annotation row {line} has a column count that differs from the header")
             episode_id = row["episode_id"]
             if episode_id in seen:
                 raise ValueError(f"duplicate episode_id in annotation row {line}")
