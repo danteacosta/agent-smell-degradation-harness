@@ -1806,3 +1806,11 @@ Search and reading date: 2026-12-01. Two standard web searches (requirement smel
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 
 **Offline action (code, not a literature claim).** `eval/corpus_declaration_audit.py` now emits a distinct `clean_variant_realism_llm_only` warning when every `clean_variant_realistic` rating comes from an LLM panel, making the open Unterbusch et al. (ICSE 2027) external-validity decision visible in the audit output instead of only in the matrix. It is a warning, not a discrepancy; the audit still approves nothing. Verified: `pytest tests/test_corpus_declaration_audit.py tests/test_prepilot_readiness.py tests/test_literature_matrix_integrity.py` (39 passed).
+
+## 2026-12-02 search log (no new scored source) and an audit correction
+
+Search date: 2026-12-02. Two standard web searches (smelly requirements and LLM acceptance-criteria generation; agent trajectory provenance and requirement loss). Deduplicated: arXiv 2501.04810, 2609.29208, 2608.21298, 2606.25550, 2604.11641 and 2609.10416 are already in this matrix. Seen only as titles or snippets and not scored: ActHook (arXiv 2602.18700) and TRACE (arXiv 2607.08400), both trajectory watermarking for ownership; arXiv 2601.17406 (MSR '26 behavioral fingerprints of agent-authored pull requests). All three are adjacent to provenance but address authorship/misuse rather than loss of requirement conditions, so nothing is scored and nothing changes. The search tool again found no paper measuring how smelly input requirements change the quality of LLM-generated acceptance criteria, which is the gap H1 targets (a search result, not a proof of absence).
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (code correction, not a literature claim).** `eval/corpus_declaration_audit.py` emitted the `clean_variant_realism_llm_only` warning twice because a merge left a duplicated block. The duplicate was removed and `test_llm_only_clean_variant_realism_is_a_distinct_warning` now asserts the warning appears exactly once. The audit still approves nothing.
