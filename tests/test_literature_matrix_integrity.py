@@ -37,3 +37,15 @@ def test_no_source_is_scored_twice() -> None:
             seen[(doi or arxiv).rstrip(".,;").lower()].append(cells[0][:60])
     dupes = {k: v for k, v in seen.items() if len(v) > 1}
     assert not dupes, f"sources scored more than once: {dupes}"
+
+
+def test_last_updated_header_is_not_older_than_newest_entry() -> None:
+    """The header date must track the newest dated '## YYYY-MM-DD ...' section."""
+    text = MATRIX.read_text(encoding="utf-8")
+    header = re.search(r"^Last updated: (\d{4}-\d{2}-\d{2})$", text, re.MULTILINE)
+    assert header, "missing 'Last updated: YYYY-MM-DD' header"
+    dated = re.findall(r"^## (\d{4}-\d{2}-\d{2})\b", text, re.MULTILINE)
+    assert dated, "no dated entries found"
+    assert header.group(1) >= max(dated), (
+        f"header {header.group(1)} is older than newest entry {max(dated)}"
+    )
