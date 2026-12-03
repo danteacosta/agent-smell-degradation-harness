@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-11-29
+Last updated: 2026-12-03
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1814,3 +1814,16 @@ Search date: 2026-12-02. Two standard web searches (smelly requirements and LLM 
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 
 **Offline action (code correction, not a literature claim).** `eval/corpus_declaration_audit.py` emitted the `clean_variant_realism_llm_only` warning twice because a merge left a duplicated block. The duplicate was removed and `test_llm_only_clean_variant_realism_is_a_distinct_warning` now asserts the warning appears exactly once. The audit still approves nothing.
+
+## 2026-12-03 entry: validation workflow for AI-generated acceptance criteria (VeriFAI 2026) and trajectories as QA evidence (ICSE 2027 AMPLIFY submission)
+
+Search and reading date: 2026-12-03. Two standard web searches (smelly requirements and LLM acceptance-criteria generation; agent trajectory provenance and requirement violation). Deduplicated by arXiv ID: 2501.04810, 2606.25550, 2607.01980, 2603.23806, 2605.17169, 2605.27690 and 2512.02393 are already in this matrix. Seen only as a title and not scored: DeepQuali (arXiv 2602.08887, LLM assessment of user-story quality), adjacent to the already-scored user-story quality work. Read: the arXiv abstract pages only; full text was not inspected, so nothing below exceeds the abstracts.
+
+| Source / status | Question, sample and method | Findings / limitations | Thesis, experiment, product and action | Credibility |
+| --- | --- | --- | --- | ---: |
+| Abbasi, Ihantola, Mikkonen, Mäkitalo, [*Validating Multi-Model AI-Generated Acceptance Criteria in Requirements Engineering*](https://arxiv.org/abs/2611.32374), arXiv v1, 24 Nov 2026; accepted at VeriFAI 2026 (Springer LNCS), proceedings forthcoming | How can generated acceptance criteria be validated rather than trusted? Prototype combining RAG, several LLMs and a human-in-the-loop review step that logs outputs, edits, retrieval settings and final criteria | The authors state they do not claim better generation accuracy; the contribution is an inspectable validation process. No dataset, participants, quantitative results or limitations section are available in the abstract page. Peer-review acceptance, but a tool/workflow proposal without empirical evidence | Thesis: adjacent context only; it supports treating criteria generation as something to validate, but offers no measure of lost conditions. Experiment: none. Product: the logged decision trail (model outputs, edits, final set) is a comparable review-workflow pattern for a future triage tool, to be differentiated by constraint-level loss attribution. Action: record only; no protocol change | 4/10: accepted venue and clear scope, but no data, method detail or evaluation to replicate |
+| Ullrich, Siebert, Kläs, Trendowicz, Jedlitschka, [*Agent Trajectories as Evidence for Software Quality Assurance*](https://arxiv.org/abs/2611.22323), arXiv v1, 17 Nov 2026; 3-page vision paper submitted to the ICSE 2027 AMPLIFY workshop, not peer-reviewed | Can observable agent trajectories plus specifications serve as evidence to prioritize consequential decisions for review? Position paper citing industrial experience; no pipeline or evaluation described | Authors state that trajectories alone do not show decisions are justified, outcomes acceptable or fixes effective. No experiments, cases or numbers. Preprint, position only | Thesis: independent statement that trace evidence needs a specification/requirement link, consistent with, but not evidence for, the T1-T3 provenance hypothesis. Experiment: none. Product: supports the framing that trace monitoring alone is insufficient. Action: record only | 3/10: preprint, three pages, no data or method; useful only as a positioning reference and must not support any scientific claim |
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material. Neither source measures requirement-condition loss; no tension with a current decision.
+
+**Offline action (test, not a literature claim).** The matrix header `Last updated` had stayed at 2026-11-29 while entries through 2026-12-02 were added. `tests/test_literature_matrix_integrity.py::test_last_updated_header_is_not_older_than_newest_entry` now fails whenever the header is older than the newest dated section; it failed before the header was corrected to 2026-12-03 and passes after.
