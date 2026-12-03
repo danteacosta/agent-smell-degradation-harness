@@ -80,6 +80,16 @@ def compare_annotations(
 
     return {
         "n_items": len(common_ids),
+        "coverage": {
+            "comparison_policy": "intersection_only",
+            "n_items_a": len(by_id_a),
+            "n_items_b": len(by_id_b),
+            "n_union": len(set(by_id_a) | set(by_id_b)),
+            "n_common": len(common_ids),
+            "only_in_a": sorted(set(by_id_a) - set(by_id_b)),
+            "only_in_b": sorted(set(by_id_b) - set(by_id_a)),
+            "same_item_inventory": set(by_id_a) == set(by_id_b),
+        },
         "mode_kappa": cohens_kappa(modes_a, modes_b),
         "mode_agreement": percent_agreement(modes_a, modes_b),
         "severity_kappa": cohens_kappa(severities_a, severities_b),

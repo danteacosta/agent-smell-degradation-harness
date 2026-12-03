@@ -1933,3 +1933,29 @@ candidate-freeze consistency. Only the IRR module hash changes; status remains
 candidate. The paper motivates the construct boundary, not this independently
 reproduced parser defect. Corpus/reference approval, independent labels, provider
 qualification and runtime authorization remain human dependencies.
+
+
+## 2026-12-03 — Paired annotation coverage and repeated quality assessment
+
+Search/read: 2026-12-03. Screened requirements defects/acceptance generation,
+agent benchmarks and provenance, empirical evaluation and product alternatives.
+Deduplicated by DOI/title. Revisited the previously deferred Broken Clock lead:
+the publisher PDF remains inaccessible, but the authors' full manuscript on
+ResearchGate is now readable. Read its abstract, material selection, expert
+reference construction, repeated workflow, metrics, results and limitations;
+checked DOI/venue metadata separately. Previously incorporated sources were not
+duplicated.
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Shefa, Iyer and Topcu, [The Tale of the Broken Clock: How LLMs Evaluate Requirement Quality and Where They Fail](https://doi.org/10.1002/iis2.70245), INCOSE International Symposium 36:2174–2191, 2026; published conference proceedings, author manuscript read | Static quality assessment: 20 sampled student-authored requirements for one notional system; researcher-consensus reference; one named GPT-4o model, 100 repeated evaluations at temperature 0.7; category confusion rates. | Misses and variability differ by category. Small, deliberately poor-quality set, one model/context and individual-requirement scope limit transfer. | Thesis: adjacent static assessment. Experiment: retain repeated runs and independent outcome labels. Product: advisory quality checks, no demonstrated autonomous approval. Action: protocol boundary; no imported rates, labels or repetition count. | 6/10: published proceedings and inspectable method; limited materials/configuration, author version read and no independent replication here. |
+
+Independent implementation follow-through: expose the CSV comparison's two
+input inventories, union/intersection counts and unmatched IDs alongside its
+unchanged paired metrics. Four new cases reproduce absent coverage reporting;
+all 130 affected tests pass after the addition. Equal submitted inventories are
+not proof of planned-subset completeness. The candidate manifest updates only
+the IRR module hash and remains candidate. The source informs the measurement
+boundary, not this independently identified reporting omission. Human
+corpus/rubric review, genuine independent labels, provider qualification and
+runtime authorization remain open.

@@ -1341,3 +1341,35 @@ context-dependent practitioner perceptions. Use this as motivation for
 construct-specific measurement, not causal validation. Retain independent
 constraint-loss labels; neither perceived severity nor operational activity
 becomes H1/H2 evidence or validated product prioritization.
+
+
+## Expose annotation coverage alongside agreement — 2026-12-03
+
+`compare_annotations` still calculates its existing statistics on the intersection
+of the two CSV item inventories. It now also returns `coverage`: input counts,
+union and common counts, sorted IDs present only in A or B, an inventory-equality
+flag and the explicit `intersection_only` policy. The existing `n_items` remains
+the common-item denominator. Missing judgments receive no invented labels.
+
+A synthetic example has two perfectly agreeing paired items plus unmatched
+items in either or both files. Its perfect coefficients remain unchanged, while
+the new accounting exposes the exclusions. Four new tests fail against the old
+report; all 130 affected IRR, annotation and freeze tests pass after the change.
+Tests also preserve orientation, Unicode IDs, row-order invariance and the
+existing metric values. Only the IRR module hash changes in the candidate
+manifest; status remains `candidate`.
+
+Equal submitted inventories do not prove coverage of the planned double-coded
+subset: both files may omit the same planned items. This helper neither
+authenticates reviewers nor reconciles against an authoritative task manifest.
+Such reconciliation, independence and completeness remain external gates.
+No agreement formula, primary policy, threshold or bootstrap unit changes.
+Readiness remains `no_go`, with 12 blockers, zero reviewed intents and zero
+qualified providers. No provider execution or authorization was supplied.
+
+### Requirement-quality detection is not terminal condition preservation
+
+[Shefa, Iyer and Topcu](https://doi.org/10.1002/iis2.70245) report category-dependent
+errors and repeated-run variation in static requirement-quality assessment.
+Retain this as adjacent evidence: its issue labels and detection rates cannot
+replace our independent T4 condition-loss labels or establish temporal H2.

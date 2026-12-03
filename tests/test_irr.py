@@ -313,3 +313,44 @@ def test_annotation_csv_preserves_explicit_empty_optional_and_multiline_quoted_c
     ]
     assert compare_annotations(path, path)["n_items"] == 2
 
+
+@pytest.mark.parametrize("unmatched_side", ["a", "b", "both"])
+def test_comparison_exposes_items_excluded_from_perfect_paired_agreement(tmp_path, unmatched_side):
+    first = tmp_path / "first.csv"
+    second = tmp_path / "second.csv"
+    common = "episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n"
+    first.write_text(common + ("épisode-3,lost,severe\n" if unmatched_side in {"a", "both"} else ""), encoding="utf-8")
+    second.write_text(common + ("e-4,preserved,none\n" if unmatched_side in {"b", "both"} else ""), encoding="utf-8")
+    result = compare_annotations(first, second)
+    assert result["n_items"] == 2
+    for metric in ("mode_agreement", "severity_agreement", "mode_kappa", "severity_kappa", "mode_alpha", "severity_alpha"):
+        assert result[metric] == 1.0
+    only_a = ["épisode-3"] if unmatched_side in {"a", "both"} else []
+    only_b = ["e-4"] if unmatched_side in {"b", "both"} else []
+    assert result["coverage"] == {
+        "comparison_policy": "intersection_only",
+        "n_items_a": 2 + len(only_a), "n_items_b": 2 + len(only_b),
+        "n_union": 2 + len(only_a) + len(only_b), "n_common": 2,
+        "only_in_a": only_a, "only_in_b": only_b, "same_item_inventory": False,
+    }
+    reverse = compare_annotations(second, first)
+    assert reverse["coverage"]["only_in_a"] == only_b
+    assert reverse["coverage"]["only_in_b"] == only_a
+    assert {k: v for k, v in result.items() if k != "coverage"} == {
+        k: v for k, v in reverse.items() if k != "coverage"
+    }
+
+
+def test_comparison_coverage_is_stable_for_reordered_matching_inventories(tmp_path):
+    first = tmp_path / "first.csv"
+    second = tmp_path / "second.csv"
+    first.write_text("episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n", encoding="utf-8")
+    second.write_text("episode_id,mode,severity\ne-2,lost,severe\ne-1,preserved,none\n", encoding="utf-8")
+    result = compare_annotations(first, second)
+    assert result["coverage"] == {
+        "comparison_policy": "intersection_only", "n_items_a": 2, "n_items_b": 2,
+        "n_union": 2, "n_common": 2, "only_in_a": [], "only_in_b": [],
+        "same_item_inventory": True,
+    }
+    assert result == compare_annotations(first, first)
+
