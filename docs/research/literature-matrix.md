@@ -1959,3 +1959,28 @@ the IRR module hash and remains candidate. The source informs the measurement
 boundary, not this independently identified reporting omission. Human
 corpus/rubric review, genuine independent labels, provider qualification and
 runtime authorization remain open.
+
+
+## 2026-12-04 — Planned annotation inventory and agreement assumptions
+
+Search/read: 2026-12-04. Screened requirement defects/acceptance generation,
+software-agent process/provenance evaluation, empirical methods and product
+integration. Deduplicated by DOI/title. Previously incorporated RE, smell and
+conformance papers resurfaced without a verified update. James's previously
+screened LREC lead was read through its coefficient definitions, interpretation,
+reporting guidance and limitations; no new empirical sample is claimed.
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Joseph H. F. James, [Counting on Consensus: Selecting the Right Inter-Annotator Agreement Metric for NLP Annotation and Evaluation](https://doi.org/10.63317/2wuxteb6uvcj), LREC 2026, pp. 4434–4446; peer-reviewed proceedings | Narrative methodological overview, no new evaluation cohort; compares categorical, ordinal, continuous and structured agreement and reporting assumptions. | Reliability differs from validity; breadth-oriented, nonsystematic coverage. Section 2.6's general alpha/kappa equivalence claim is not adopted. | Thesis: qualify agreement claims. Experiment: preserve missingness accounting and frozen estimators. Product: agreement is not semantic approval. Action: protocol tension note; no statistic/threshold substitution. | 6/10: peer-reviewed and traceable references; overview rather than validation, with an overbroad mathematical claim. |
+
+Independent implementation follow-through: optional exact planned-item
+reconciliation for the CSV comparison rejects shared omissions, one-sided
+omissions, unexpected IDs and ambiguous declarations. Eleven new contract tests
+fail against the old unsupported API; all 141 affected tests pass after the
+addition, including a synthetic frozen-assignment integration control. Default
+exploratory comparison and all metric values remain unchanged. The source
+informs assumption checking, not this new inventory contract or its validation.
+Only the IRR module hash changes in the candidate freeze. Authentic externally
+retained assignments, human corpus/rubric review, independent annotators,
+provider qualification and runtime authorization remain required.

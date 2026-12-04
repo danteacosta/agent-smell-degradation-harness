@@ -65,12 +65,28 @@ def cohens_kappa(y1: list[Any], y2: list[Any]) -> float:
 def compare_annotations(
     path_a: Path | str,
     path_b: Path | str,
+    *,
+    expected_item_ids: Sequence[str] | None = None,
 ) -> dict[str, Any]:
+    """Compare paired labels, optionally requiring the exact planned inventory."""
+
+    expected: set[str] | None = None
+    if expected_item_ids is not None:
+        if isinstance(expected_item_ids, (str, bytes)) or not isinstance(expected_item_ids, Sequence):
+            raise ValueError("expected item inventory must be a non-empty sequence of unique canonical string IDs")
+        ids = list(expected_item_ids)
+        if not ids or any(not isinstance(item, str) or not item or item != item.strip() for item in ids):
+            raise ValueError("expected item inventory must contain non-empty canonical string IDs")
+        if len(set(ids)) != len(ids):
+            raise ValueError("expected item inventory must contain unique IDs")
+        expected = set(ids)
     ann_a = load_annotations(path_a)
     ann_b = load_annotations(path_b)
 
     by_id_a = {row["episode_id"]: row for row in ann_a}
     by_id_b = {row["episode_id"]: row for row in ann_b}
+    if expected is not None and (set(by_id_a) != expected or set(by_id_b) != expected):
+        raise ValueError("both annotation files must match the expected item inventory exactly")
     common_ids = sorted(set(by_id_a) & set(by_id_b))
 
     modes_a = [by_id_a[eid]["mode"] for eid in common_ids]
@@ -89,6 +105,7 @@ def compare_annotations(
             "only_in_a": sorted(set(by_id_a) - set(by_id_b)),
             "only_in_b": sorted(set(by_id_b) - set(by_id_a)),
             "same_item_inventory": set(by_id_a) == set(by_id_b),
+            **({"expected_item_inventory_checked": True} if expected is not None else {}),
         },
         "mode_kappa": cohens_kappa(modes_a, modes_b),
         "mode_agreement": percent_agreement(modes_a, modes_b),

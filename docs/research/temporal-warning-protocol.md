@@ -1373,3 +1373,54 @@ qualified providers. No provider execution or authorization was supplied.
 errors and repeated-run variation in static requirement-quality assessment.
 Retain this as adjacent evidence: its issue labels and detection rates cannot
 replace our independent T4 condition-loss labels or establish temporal H2.
+
+
+## Reconcile CSV annotation files with the planned duplicate subset — 2026-12-04
+
+The CSV comparison helper now accepts an optional keyword-only
+`expected_item_ids`. When supplied, both files must match that exact inventory
+before any agreement statistic is calculated. It rejects missing items in
+either or both files and unexpected items, instead of using a smaller shared
+intersection. The declaration must be a nonempty sequence of unique, canonical,
+nonempty string IDs; no normalization or repair is performed.
+
+Use the independently retained assignment manifest, not the observed CSV union:
+
+```python
+report = compare_annotations(
+    annotator_a_csv,
+    annotator_b_csv,
+    expected_item_ids=selection_manifest["duplicate_item_ids"],
+)
+```
+
+A successful checked report adds
+`coverage.expected_item_inventory_checked = True`. Without the keyword, the
+existing exploratory intersection report is unchanged; it makes no claim of
+planned completeness. Neither mode changes agreement formulas, primary policy,
+thresholds, bootstrap units or labels.
+
+Eleven new contract tests fail against the previous API, which lacked this
+keyword; they are not eleven independently demonstrated old-parser bypasses.
+The passing integration control consumes a real synthetic assignment produced
+by `freeze_blinded_tasks`, preserves Unicode and item-order invariance and
+matches all legacy metric values. All 141 affected IRR, annotation and freeze
+tests pass. Only the IRR module hash changes in the candidate manifest, which
+remains `candidate`.
+
+This checks identity coverage against the supplied declaration. It does not
+authenticate its provenance or frozen status, prove reviewer independence or
+validate judgments. Do not derive the expected list from completed responses;
+doing so would conceal shared omissions. This CSV utility does not automatically
+reconcile every annotation workflow or authorize confirmatory collection.
+The real engineering plan remains `no_go`: 12 blockers, zero reviewed intents
+and zero qualified providers. No provider runtime occurred.
+
+### Preserve metric definitions rather than importing broad equivalence claims
+
+[James's LREC overview](https://doi.org/10.63317/2wuxteb6uvcj) discusses
+missingness, uncertainty and reliability versus validity. Its section 2.6
+claims general two-rater nominal alpha/kappa equivalence; we do not adopt it.
+For ratings `[[0, 0], [1, 1]]`, our existing estimators return nominal alpha
+`-0.5` and Cohen's kappa `0.0`. Retain the independently checked formulas
+and frozen policy; any estimator replacement needs explicit methodological review.

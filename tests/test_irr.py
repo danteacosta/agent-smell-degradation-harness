@@ -354,3 +354,44 @@ def test_comparison_coverage_is_stable_for_reordered_matching_inventories(tmp_pa
     }
     assert result == compare_annotations(first, first)
 
+
+@pytest.mark.parametrize("inventory_a,inventory_b", [
+    (["e-1", "e-2"], ["e-1", "e-2"]),
+    (["e-1", "e-2", "e-3"], ["e-1", "e-2"]),
+    (["e-1", "e-2"], ["e-1", "e-2", "e-3"]),
+    (["e-1", "e-2", "e-3", "unexpected"], ["e-1", "e-2", "e-3"]),
+])
+def test_expected_double_coded_inventory_rejects_incomplete_or_unplanned_items(tmp_path, inventory_a, inventory_b):
+    paths = [tmp_path / "a.csv", tmp_path / "b.csv"]
+    for path, inventory in zip(paths, [inventory_a, inventory_b]):
+        path.write_text("episode_id,mode,severity\n" + "".join(
+            f"{item}," + ("preserved,none\n" if item == "e-1" else "lost,severe\n")
+            for item in inventory
+        ), encoding="utf-8")
+    with pytest.raises(ValueError, match="expected item inventory"):
+        compare_annotations(*paths, expected_item_ids=["e-1", "e-2", "e-3"])
+
+
+@pytest.mark.parametrize("expected", [[], ["e-1", "e-1"], [" e-1", "e-2"], ["e-1", True], "e-1", ["e-1", ""]])
+def test_expected_double_coded_inventory_rejects_ambiguous_declarations(tmp_path, expected):
+    path = tmp_path / "annotations.csv"
+    path.write_text("episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="expected item inventory"):
+        compare_annotations(path, path, expected_item_ids=expected)
+
+
+def test_expected_inventory_can_use_the_frozen_duplicate_assignment(tmp_path):
+    from label_plane.annotation_protocol import freeze_blinded_tasks
+
+    _, selection = freeze_blinded_tasks([
+        {"item_id": "épisode-1", "presented_text": "Keep the expiry condition."},
+        {"item_id": "e-2", "presented_text": "Reject expired requests."},
+    ], fraction=1, seed=0)
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    a.write_text("episode_id,mode,severity\népisode-1,preserved,none\ne-2,lost,severe\n", encoding="utf-8")
+    b.write_text("episode_id,mode,severity\ne-2,lost,severe\népisode-1,preserved,none\n", encoding="utf-8")
+    legacy = compare_annotations(a, b)
+    checked = compare_annotations(a, b, expected_item_ids=list(reversed(selection["duplicate_item_ids"])))
+    assert checked["coverage"].pop("expected_item_inventory_checked") is True
+    assert checked == legacy
+
