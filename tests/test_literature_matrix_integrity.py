@@ -49,3 +49,14 @@ def test_last_updated_header_is_not_older_than_newest_entry() -> None:
     assert header.group(1) >= max(dated), (
         f"header {header.group(1)} is older than newest entry {max(dated)}"
     )
+
+
+def test_every_recent_dated_section_declares_decision_impact() -> None:
+    """Sections from 2026-11-26 on must say whether they change any decision."""
+    text = MATRIX.read_text(encoding="utf-8")
+    missing = []
+    for part in re.split(r"(?m)^(?=## )", text):
+        m = re.match(r"## (\d{4}-\d{2}-\d{2})", part)
+        if m and m.group(1) >= "2026-11-26" and "Decision impact" not in part:
+            missing.append(part.splitlines()[0][:80])
+    assert not missing, f"sections without a 'Decision impact' statement: {missing}"

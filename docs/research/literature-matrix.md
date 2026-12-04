@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1782,6 +1782,8 @@ Search and reading date: 2026-11-29. Two standard web searches (requirement omis
 | --- | --- | --- | --- | ---: |
 | Felicia et al., [*StepShield: When, Not Whether to Intervene on Rogue Agents*](https://arxiv.org/abs/2601.22136), arXiv preprint (v1 29 Jan 2026, v2 7 Jul 2026); no peer-reviewed venue listed | Does a monitor detect a violation early enough to intervene? About 9.2k code-agent trajectories (v1 HTML: 9,213; the abstract page says 9,429), six rogue categories, step-level labels; four detectors scored with Early Intervention Rate (detection at or before the first violating step), Intervention Gap and Tokens Saved. | A rule-based guardrail had 86% recall but EIR 0.23 versus 0.24 for random timing; an LLM judge had the highest EIR (0.59). Limitations: trajectories were generated with GPT-4/Claude-3 from incident analysis; labelling relies on two annotators (the paper reports both 94% agreement and kappa 0.82 without reconciling them); taxonomy not exhaustive; code agents only; no peer review; dataset size differs between pages. | **Thesis:** supports reporting alert timing next to recall/PR-AUC, since recall alone can hide uninformative timing; it does not test requirement-condition loss and is not evidence for H2. **Experiment:** H2 already pre-registers false alarms per 100 episodes and first-alert lead time; the new offline control `eval/alert_timing_control.py` tabulates first-alert stage and lead time by terminal label, so alerts that fire equally on clean episodes are visible. **Product:** timing-centred metrics are a reasonable operational framing for a later triage tool. **Action:** control added (descriptive only); no change to H1/H2, B0/B3, estimands or frozen material. | 4 / 10: preprint, public code reported but unchecked, internal inconsistencies, synthetic trajectories, adjacent task |
 
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material (statement added 2026-12-04 so that every dated section from 2026-11-26 declares it; see `tests/test_literature_matrix_integrity.py`).
+
 ## 2026-11-30 entry: representativeness of synthetic requirements with injected smells (Unterbusch et al., ICSE 2027, accepted)
 
 Search and reading date: 2026-11-30. Two standard web searches (requirements smells / acceptance-criteria omission; agent provenance and early warning). Deduplicated by arXiv ID: 2608.21298, 2607.01980, 2606.25550, 2501.04810, 2606.13174 and 2604.11641 are already in this matrix; 2611.07772 was not. The search tool returned no new November 2026 paper on provenance-based early warning. Read: the arXiv abstract page only (comments field reports acceptance at ICSE 2027); the full text was not inspected, so nothing below exceeds the abstract.
@@ -1827,3 +1829,15 @@ Search and reading date: 2026-12-03. Two standard web searches (smelly requireme
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material. Neither source measures requirement-condition loss; no tension with a current decision.
 
 **Offline action (test, not a literature claim).** The matrix header `Last updated` had stayed at 2026-11-29 while entries through 2026-12-02 were added. `tests/test_literature_matrix_integrity.py::test_last_updated_header_is_not_older_than_newest_entry` now fails whenever the header is older than the newest dated section; it failed before the header was corrected to 2026-12-03 and passes after.
+
+## 2026-12-04 search log (no new scored source; abstract-level only)
+
+Search date: 2026-12-04. Two standard web searches (requirement smells and LLM-generated tests; agent-trajectory provenance and requirement violation). Deduplicated by arXiv ID: 2501.04810, 2609.29208, 2602.17037, 2603.00822 and 2606.07889 are already in this matrix. Candidates not yet in the matrix, read at abstract level only and therefore **not scored** (policy: scoring requires method and limitations):
+
+- Tang et al., *How Coding Agents Fail Their Users* (arXiv 2605.29442, v2 31 Aug 2026; preprint, no venue listed). 20,574 real IDE/CLI sessions from 1,639 repositories; failures detected through developer pushback and annotated by form, cause, cost and resolution; seven misalignment forms; constraint violations and inaccurate self-reporting grow as a share of failures. Pushback-based detection is blind to failures developers never notice, so it cannot estimate a loss rate for requirement conditions. Possible product-context source (who suffers the problem); pending a full-text read of method and annotation reliability.
+- Li et al., *Safe Multi-Agent Behavior Must Be Maintained, Not Merely Asserted* (arXiv 2605.10481, preprint, position paper, no experiments). Frames "constraint drift" across memory, delegation and tool use. Adjacent vocabulary only; no data; not evidence for any claim.
+- Seen only as titles, not read: arXiv 2608.17718 (drift-onset annotation in long-horizon trajectories) and arXiv 2603.03456 (asymmetric goal drift).
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material. No source contradicts a current decision.
+
+**Offline action (test, not a literature claim).** `test_every_recent_dated_section_declares_decision_impact` now requires each dated section from 2026-11-26 on to state its decision impact; it failed on the 2026-11-29 StepShield section, which now carries the statement.
