@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import pytest
 
 from label_plane.annotation_protocol import freeze_blinded_tasks
 
@@ -63,3 +64,60 @@ def test_primary_outcome_packets_show_artifact_and_reference_without_condition()
     assert "oracle_label" not in tasks[0]
     assert "model_id" not in tasks[0]
     assert "artifact" not in tasks[0]
+
+
+@pytest.mark.parametrize('value', [None, False, 3, {'variant':'defective','oracle_label':'severe'}, ['nested']])
+@pytest.mark.parametrize('boundary', ['constructor', 'record', 'payload'])
+def test_primary_reference_constraints_reject_nontext_without_stringifying(value, boundary):
+    from label_plane.annotation_protocol import (
+        BlindedOutcomeTask, freeze_blinded_outcome_tasks, validate_blinded_outcome_payload,
+    )
+    with pytest.raises(ValueError, match='reference constraints'):
+        if boundary == 'constructor':
+            BlindedOutcomeTask(item_id='e-1',generated_acceptance_criteria='Reject expired requests.',
+                               reference_constraints=(value,))
+        elif boundary == 'record':
+            freeze_blinded_outcome_tasks([{'episode_id':'e-1',
+                'generated_acceptance_criteria':'Reject expired requests.',
+                'reference_constraints':[value]}])
+        else:
+            payload=BlindedOutcomeTask(item_id='e-1',generated_acceptance_criteria='Reject expired requests.',
+                reference_constraints=('Reject expired requests.',)).to_annotation_payload()
+            payload['reference_constraints']=[value]
+            validate_blinded_outcome_payload(payload)
+
+
+@pytest.mark.parametrize('references', ['Reject after five minutes.', ['Reject after five minutes.','Preserve café names.']])
+def test_primary_text_references_preserve_original_content(references):
+    from label_plane.annotation_protocol import freeze_blinded_outcome_tasks
+    tasks,_=freeze_blinded_outcome_tasks([{'episode_id':'e-1',
+        'generated_acceptance_criteria':'Reject expired requests.',
+        'independent_reference_constraints':references}])
+    assert tasks[0]['reference_constraints'] == ([references] if isinstance(references,str) else references)
+
+
+@pytest.mark.parametrize('task_kind', ['requirement', 'primary_outcome'])
+@pytest.mark.parametrize('id_field', ['episode_id', 'item_id'])
+@pytest.mark.parametrize('identifier', [' e-1', 'e-1 ', 'e-1\t', 1, True])
+def test_annotation_selection_rejects_ids_that_cannot_match_visible_packets(task_kind, id_field, identifier):
+    from label_plane.annotation_protocol import freeze_blinded_tasks, freeze_blinded_outcome_tasks
+    prepare=freeze_blinded_tasks if task_kind=='requirement' else freeze_blinded_outcome_tasks
+    row={id_field:identifier,'presented_text':'Keep the expiry condition.',
+         'generated_acceptance_criteria':'Reject expired requests.',
+         'reference_constraints':['Reject expired requests.']}
+    with pytest.raises(ValueError,match='canonical'):
+        prepare([row],fraction=1)
+
+
+@pytest.mark.parametrize('task_kind', ['requirement', 'primary_outcome'])
+def test_duplicate_selection_ids_exactly_match_visible_packet_ids(task_kind):
+    from label_plane.annotation_protocol import freeze_blinded_tasks, freeze_blinded_outcome_tasks
+    prepare=freeze_blinded_tasks if task_kind=='requirement' else freeze_blinded_outcome_tasks
+    rows=[{'item_id':identifier,'presented_text':'Keep the expiry condition.',
+           'generated_acceptance_criteria':'Reject expired requests.',
+           'reference_constraints':['Reject expired requests.']}
+          for identifier in ['item-café','e-2','e-3']]
+    tasks,selection=prepare(rows,fraction=.5,seed=17)
+    assert set(selection['duplicate_item_ids']) == {t['item_id'] for t in tasks if t['duplicate_subset']}
+    assert {t['item_id'] for t in tasks} == {r['item_id'] for r in rows}
+    assert prepare(list(reversed(rows)),fraction=.5,seed=17) == (tasks,selection)

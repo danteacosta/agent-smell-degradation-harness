@@ -235,3 +235,219 @@ def test_primary_irr_policy_rejects_post_hoc_measurement_level_choice():
     }
     with pytest.raises(ValueError, match="level_of_measurement"):
         validate_primary_irr_policy(ambiguous)
+
+
+@pytest.mark.parametrize("column", ["episode_id", "mode", "severity", "notes"])
+@pytest.mark.parametrize("conflicting", [False, True])
+def test_annotation_csv_rejects_duplicate_headers(tmp_path, column, conflicting):
+    import csv
+
+    path = tmp_path / "annotations.csv"
+    values = {"episode_id": "e-1", "mode": "preserved", "severity": "none", "notes": "original"}
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow([*values, column])
+        writer.writerow([*values.values(), "replacement" if conflicting else values[column]])
+    with pytest.raises(ValueError, match="duplicate.*column"):
+        load_annotations(path)
+
+
+def test_duplicate_header_cannot_manufacture_perfect_agreement(tmp_path):
+    first = tmp_path / "first.csv"
+    second = tmp_path / "second.csv"
+    first.write_text(
+        "episode_id,mode,severity,mode\ne-1,lost,none,preserved\ne-2,preserved,severe,lost\n",
+        encoding="utf-8",
+    )
+    second.write_text("episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate.*column"):
+        compare_annotations(first, second)
+
+
+def test_annotation_csv_preserves_unique_reordered_headers_and_quoted_values(tmp_path):
+    path = tmp_path / "annotations.csv"
+    path.write_text(
+        'notes,severity,episode_id,mode\n"quoted, note",none,"épisode,1",preserved\n'
+        'reviewed,severe,épisode-2,lost\n', encoding="utf-8",
+    )
+    assert load_annotations(path) == [
+        {"episode_id": "épisode,1", "mode": "preserved", "severity": "none"},
+        {"episode_id": "épisode-2", "mode": "lost", "severity": "severe"},
+    ]
+    result = compare_annotations(path, path)
+    assert result["n_items"] == 2
+    assert result["mode_agreement"] == result["severity_agreement"] == 1.0
+
+
+@pytest.mark.parametrize("extra_cells", [",discarded judgment", ",", ",lost,severe"])
+@pytest.mark.parametrize("entry_point", ["load", "compare"])
+def test_annotation_csv_rejects_surplus_cells_before_analysis(tmp_path, extra_cells, entry_point):
+    path = tmp_path / "annotations.csv"
+    path.write_text(
+        "episode_id,mode,severity\ne-1,preserved,none" + extra_cells + "\ne-2,lost,severe\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="row 2.*column count"):
+        if entry_point == "load":
+            load_annotations(path)
+        else:
+            compare_annotations(path, path)
+
+
+def test_annotation_csv_rejects_missing_optional_cell(tmp_path):
+    path = tmp_path / "annotations.csv"
+    path.write_text("episode_id,mode,severity,notes\ne-1,preserved,none\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="row 2.*column count"):
+        load_annotations(path)
+
+
+def test_annotation_csv_preserves_explicit_empty_optional_and_multiline_quoted_cell(tmp_path):
+    path = tmp_path / "annotations.csv"
+    path.write_text(
+        'episode_id,mode,severity,notes\ne-1,preserved,none,\n'
+        'e-2,lost,severe,"comma, and\nnewline"\n', encoding="utf-8",
+    )
+    assert load_annotations(path) == [
+        {"episode_id": "e-1", "mode": "preserved", "severity": "none"},
+        {"episode_id": "e-2", "mode": "lost", "severity": "severe"},
+    ]
+    assert compare_annotations(path, path)["n_items"] == 2
+
+
+@pytest.mark.parametrize("unmatched_side", ["a", "b", "both"])
+def test_comparison_exposes_items_excluded_from_perfect_paired_agreement(tmp_path, unmatched_side):
+    first = tmp_path / "first.csv"
+    second = tmp_path / "second.csv"
+    common = "episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n"
+    first.write_text(common + ("épisode-3,lost,severe\n" if unmatched_side in {"a", "both"} else ""), encoding="utf-8")
+    second.write_text(common + ("e-4,preserved,none\n" if unmatched_side in {"b", "both"} else ""), encoding="utf-8")
+    result = compare_annotations(first, second)
+    assert result["n_items"] == 2
+    for metric in ("mode_agreement", "severity_agreement", "mode_kappa", "severity_kappa", "mode_alpha", "severity_alpha"):
+        assert result[metric] == 1.0
+    only_a = ["épisode-3"] if unmatched_side in {"a", "both"} else []
+    only_b = ["e-4"] if unmatched_side in {"b", "both"} else []
+    assert result["coverage"] == {
+        "comparison_policy": "intersection_only",
+        "n_items_a": 2 + len(only_a), "n_items_b": 2 + len(only_b),
+        "n_union": 2 + len(only_a) + len(only_b), "n_common": 2,
+        "only_in_a": only_a, "only_in_b": only_b, "same_item_inventory": False,
+    }
+    reverse = compare_annotations(second, first)
+    assert reverse["coverage"]["only_in_a"] == only_b
+    assert reverse["coverage"]["only_in_b"] == only_a
+    assert {k: v for k, v in result.items() if k not in {"coverage", "input_sha256"}} == {
+        k: v for k, v in reverse.items() if k not in {"coverage", "input_sha256"}
+    }
+
+
+def test_comparison_coverage_is_stable_for_reordered_matching_inventories(tmp_path):
+    first = tmp_path / "first.csv"
+    second = tmp_path / "second.csv"
+    first.write_text("episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n", encoding="utf-8")
+    second.write_text("episode_id,mode,severity\ne-2,lost,severe\ne-1,preserved,none\n", encoding="utf-8")
+    result = compare_annotations(first, second)
+    assert result["coverage"] == {
+        "comparison_policy": "intersection_only", "n_items_a": 2, "n_items_b": 2,
+        "n_union": 2, "n_common": 2, "only_in_a": [], "only_in_b": [],
+        "same_item_inventory": True,
+    }
+    same_file = compare_annotations(first, first)
+    assert {k: v for k, v in result.items() if k != "input_sha256"} == {
+        k: v for k, v in same_file.items() if k != "input_sha256"
+    }
+
+
+@pytest.mark.parametrize("inventory_a,inventory_b", [
+    (["e-1", "e-2"], ["e-1", "e-2"]),
+    (["e-1", "e-2", "e-3"], ["e-1", "e-2"]),
+    (["e-1", "e-2"], ["e-1", "e-2", "e-3"]),
+    (["e-1", "e-2", "e-3", "unexpected"], ["e-1", "e-2", "e-3"]),
+])
+def test_expected_double_coded_inventory_rejects_incomplete_or_unplanned_items(tmp_path, inventory_a, inventory_b):
+    paths = [tmp_path / "a.csv", tmp_path / "b.csv"]
+    for path, inventory in zip(paths, [inventory_a, inventory_b]):
+        path.write_text("episode_id,mode,severity\n" + "".join(
+            f"{item}," + ("preserved,none\n" if item == "e-1" else "lost,severe\n")
+            for item in inventory
+        ), encoding="utf-8")
+    with pytest.raises(ValueError, match="expected item inventory"):
+        compare_annotations(*paths, expected_item_ids=["e-1", "e-2", "e-3"])
+
+
+@pytest.mark.parametrize("expected", [[], ["e-1", "e-1"], [" e-1", "e-2"], ["e-1", True], "e-1", ["e-1", ""]])
+def test_expected_double_coded_inventory_rejects_ambiguous_declarations(tmp_path, expected):
+    path = tmp_path / "annotations.csv"
+    path.write_text("episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="expected item inventory"):
+        compare_annotations(path, path, expected_item_ids=expected)
+
+
+def test_expected_inventory_can_use_the_frozen_duplicate_assignment(tmp_path):
+    from label_plane.annotation_protocol import freeze_blinded_tasks
+
+    _, selection = freeze_blinded_tasks([
+        {"item_id": "épisode-1", "presented_text": "Keep the expiry condition."},
+        {"item_id": "e-2", "presented_text": "Reject expired requests."},
+    ], fraction=1, seed=0)
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    a.write_text("episode_id,mode,severity\népisode-1,preserved,none\ne-2,lost,severe\n", encoding="utf-8")
+    b.write_text("episode_id,mode,severity\ne-2,lost,severe\népisode-1,preserved,none\n", encoding="utf-8")
+    legacy = compare_annotations(a, b)
+    checked = compare_annotations(a, b, expected_item_ids=list(reversed(selection["duplicate_item_ids"])))
+    assert checked["coverage"].pop("expected_item_inventory_checked") is True
+    assert checked == legacy
+
+
+def test_comparison_receipts_bind_raw_bytes_including_ignored_notes(tmp_path):
+    import hashlib
+
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    first = b"episode_id,mode,severity,notes\r\ne-1,preserved,none,first\r\ne-2,lost,severe,reviewed\r\n"
+    second = first.replace(b"first", "café".encode("utf-8"))
+    a.write_bytes(first)
+    b.write_bytes(second)
+    report = compare_annotations(a, b)
+    assert report["mode_agreement"] == report["severity_agreement"] == 1.0
+    assert report["input_sha256"] == {
+        "a": hashlib.sha256(first).hexdigest(), "b": hashlib.sha256(second).hexdigest(),
+    }
+    assert compare_annotations(b, a)["input_sha256"] == {
+        "a": hashlib.sha256(second).hexdigest(), "b": hashlib.sha256(first).hexdigest(),
+    }
+
+
+def test_changed_judgments_with_identical_statistics_have_distinct_receipts(tmp_path):
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    original = "episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n"
+    changed = "episode_id,mode,severity\ne-1,lost,severe\ne-2,preserved,none\n"
+    a.write_text(original, encoding="utf-8")
+    b.write_text(changed, encoding="utf-8")
+    before, after = compare_annotations(a, a), compare_annotations(b, b)
+    assert {k: v for k, v in before.items() if k != "input_sha256"} == {
+        k: v for k, v in after.items() if k != "input_sha256"
+    }
+    assert before["input_sha256"] != after["input_sha256"]
+
+
+def test_receipts_keep_the_analyzed_snapshots_if_files_change_during_metrics(tmp_path, monkeypatch):
+    import hashlib
+    import protocol.irr as irr
+
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    original = b"episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n"
+    a.write_bytes(original)
+    b.write_bytes(original)
+    agreement = irr.percent_agreement
+
+    def replace_files(left, right):
+        a.write_bytes(b"changed after analysis input was read")
+        b.write_bytes(b"different replacement")
+        return agreement(left, right)
+
+    monkeypatch.setattr(irr, "percent_agreement", replace_files)
+    report = irr.compare_annotations(a, b)
+    assert report["mode_agreement"] == 1.0
+    assert report["input_sha256"] == {"a": hashlib.sha256(original).hexdigest(), "b": hashlib.sha256(original).hexdigest()}
+    assert a.read_bytes() != original and b.read_bytes() != original
+

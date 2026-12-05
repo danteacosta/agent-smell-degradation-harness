@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import csv
+import hashlib
+import io
 import math
 import random
 from collections import Counter
@@ -10,9 +12,15 @@ from typing import Any, Mapping, Sequence
 
 
 def load_annotations(path: Path | str) -> list[dict[str, str]]:
+    return _annotations_from_bytes(Path(path).read_bytes())
+
+
+def _annotations_from_bytes(payload: bytes) -> list[dict[str, str]]:
     rows: list[dict[str, str]] = []
-    with Path(path).open(encoding="utf-8", newline="") as handle:
+    with io.StringIO(payload.decode("utf-8"), newline="") as handle:
         reader = csv.DictReader(handle)
+        if reader.fieldnames is not None and len(set(reader.fieldnames)) != len(reader.fieldnames):
+            raise ValueError("annotation file has duplicate column names")
         required = {"episode_id", "mode", "severity"}
         if reader.fieldnames is None or not required.issubset(set(reader.fieldnames)):
             missing = required - set(reader.fieldnames or [])
@@ -21,6 +29,8 @@ def load_annotations(path: Path | str) -> list[dict[str, str]]:
         for line, row in enumerate(reader, start=2):
             if any(row[key] is None or not row[key].strip() for key in required):
                 raise ValueError(f"annotation row {line} has blank or missing required values")
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"annotation row {line} has a column count that differs from the header")
             episode_id = row["episode_id"]
             if episode_id in seen:
                 raise ValueError(f"duplicate episode_id in annotation row {line}")
@@ -61,12 +71,30 @@ def cohens_kappa(y1: list[Any], y2: list[Any]) -> float:
 def compare_annotations(
     path_a: Path | str,
     path_b: Path | str,
+    *,
+    expected_item_ids: Sequence[str] | None = None,
 ) -> dict[str, Any]:
-    ann_a = load_annotations(path_a)
-    ann_b = load_annotations(path_b)
+    """Compare paired labels, optionally requiring the exact planned inventory."""
+
+    expected: set[str] | None = None
+    if expected_item_ids is not None:
+        if isinstance(expected_item_ids, (str, bytes)) or not isinstance(expected_item_ids, Sequence):
+            raise ValueError("expected item inventory must be a non-empty sequence of unique canonical string IDs")
+        ids = list(expected_item_ids)
+        if not ids or any(not isinstance(item, str) or not item or item != item.strip() for item in ids):
+            raise ValueError("expected item inventory must contain non-empty canonical string IDs")
+        if len(set(ids)) != len(ids):
+            raise ValueError("expected item inventory must contain unique IDs")
+        expected = set(ids)
+    bytes_a = Path(path_a).read_bytes()
+    bytes_b = Path(path_b).read_bytes()
+    ann_a = _annotations_from_bytes(bytes_a)
+    ann_b = _annotations_from_bytes(bytes_b)
 
     by_id_a = {row["episode_id"]: row for row in ann_a}
     by_id_b = {row["episode_id"]: row for row in ann_b}
+    if expected is not None and (set(by_id_a) != expected or set(by_id_b) != expected):
+        raise ValueError("both annotation files must match the expected item inventory exactly")
     common_ids = sorted(set(by_id_a) & set(by_id_b))
 
     modes_a = [by_id_a[eid]["mode"] for eid in common_ids]
@@ -76,6 +104,21 @@ def compare_annotations(
 
     return {
         "n_items": len(common_ids),
+        "input_sha256": {
+            "a": hashlib.sha256(bytes_a).hexdigest(),
+            "b": hashlib.sha256(bytes_b).hexdigest(),
+        },
+        "coverage": {
+            "comparison_policy": "intersection_only",
+            "n_items_a": len(by_id_a),
+            "n_items_b": len(by_id_b),
+            "n_union": len(set(by_id_a) | set(by_id_b)),
+            "n_common": len(common_ids),
+            "only_in_a": sorted(set(by_id_a) - set(by_id_b)),
+            "only_in_b": sorted(set(by_id_b) - set(by_id_a)),
+            "same_item_inventory": set(by_id_a) == set(by_id_b),
+            **({"expected_item_inventory_checked": True} if expected is not None else {}),
+        },
         "mode_kappa": cohens_kappa(modes_a, modes_b),
         "mode_agreement": percent_agreement(modes_a, modes_b),
         "severity_kappa": cohens_kappa(severities_a, severities_b),
