@@ -1424,3 +1424,44 @@ claims general two-rater nominal alpha/kappa equivalence; we do not adopt it.
 For ratings `[[0, 0], [1, 1]]`, our existing estimators return nominal alpha
 `-0.5` and Cohen's kappa `0.0`. Retain the independently checked formulas
 and frozen policy; any estimator replacement needs explicit methodological review.
+
+
+## Bind annotation reports to their analyzed input bytes — 2026-12-05
+
+`compare_annotations` now adds `input_sha256.a` and `input_sha256.b`.
+Each is the SHA-256 digest of the raw CSV bytes read for that input, including
+line endings and optional columns. The comparison reads each file once, then
+parses and hashes those same retained bytes. `load_annotations` uses the same
+parser. Retain the original CSV files with the report so these receipts can be
+checked later; metric summaries alone cannot recover the judgments.
+
+Byte identity and metric invariance are different contracts: reordered rows or
+changed ignored notes can change a receipt without changing agreement.
+Different judgments can also produce identical aggregate statistics. Three new
+tests check exact bytes (CRLF, Unicode and notes), this metric collision, and
+files replaced during metric computation. They fail against the old report
+because the receipt field was absent; they do not demonstrate that an old
+receipt implementation was vulnerable. All 144 affected IRR, annotation and
+freeze tests pass. Existing malformed-CSV rejection, expected-item inventory
+checks and agreement formulas remain unchanged.
+
+Receipts are content identifiers, not signatures, trusted timestamps, reviewer
+authentication, proof of independence, valid labels or an authentic frozen
+assignment. Inputs are read sequentially; this is not an atomic snapshot across
+files, nor protection against concurrent writes during a read. Retain
+independently controlled assignments and source files. This CSV helper does not
+automatically impose receipts on every annotation workflow or certify the
+entire evidence chain. The parser now retains each full CSV in memory.
+
+Only the IRR module hash changes in the candidate manifest; status remains
+`candidate`. Engineering readiness remains `no_go`: 12 blockers, zero
+reviewed intents and zero qualified providers. No provider-backed collection,
+authorization, new scientific label or H1/H2 result was produced.
+
+### Keep structural specification scores separate from condition preservation
+
+[Darif et al.'s workshop study](https://doi.org/10.1109/REW72749.2026.00056)
+uses conditional structural/slot metrics and a weighted composite. These do
+not establish our per-constraint preservation outcome or temporal H2.
+Keep project holdout and repeated runs; do not substitute within-dataset
+examples or low temperature. No metric, hypothesis or primary-task change.

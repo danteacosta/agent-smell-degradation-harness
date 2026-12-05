@@ -336,8 +336,8 @@ def test_comparison_exposes_items_excluded_from_perfect_paired_agreement(tmp_pat
     reverse = compare_annotations(second, first)
     assert reverse["coverage"]["only_in_a"] == only_b
     assert reverse["coverage"]["only_in_b"] == only_a
-    assert {k: v for k, v in result.items() if k != "coverage"} == {
-        k: v for k, v in reverse.items() if k != "coverage"
+    assert {k: v for k, v in result.items() if k not in {"coverage", "input_sha256"}} == {
+        k: v for k, v in reverse.items() if k not in {"coverage", "input_sha256"}
     }
 
 
@@ -352,7 +352,10 @@ def test_comparison_coverage_is_stable_for_reordered_matching_inventories(tmp_pa
         "n_union": 2, "n_common": 2, "only_in_a": [], "only_in_b": [],
         "same_item_inventory": True,
     }
-    assert result == compare_annotations(first, first)
+    same_file = compare_annotations(first, first)
+    assert {k: v for k, v in result.items() if k != "input_sha256"} == {
+        k: v for k, v in same_file.items() if k != "input_sha256"
+    }
 
 
 @pytest.mark.parametrize("inventory_a,inventory_b", [
@@ -394,4 +397,57 @@ def test_expected_inventory_can_use_the_frozen_duplicate_assignment(tmp_path):
     checked = compare_annotations(a, b, expected_item_ids=list(reversed(selection["duplicate_item_ids"])))
     assert checked["coverage"].pop("expected_item_inventory_checked") is True
     assert checked == legacy
+
+
+def test_comparison_receipts_bind_raw_bytes_including_ignored_notes(tmp_path):
+    import hashlib
+
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    first = b"episode_id,mode,severity,notes\r\ne-1,preserved,none,first\r\ne-2,lost,severe,reviewed\r\n"
+    second = first.replace(b"first", "café".encode("utf-8"))
+    a.write_bytes(first)
+    b.write_bytes(second)
+    report = compare_annotations(a, b)
+    assert report["mode_agreement"] == report["severity_agreement"] == 1.0
+    assert report["input_sha256"] == {
+        "a": hashlib.sha256(first).hexdigest(), "b": hashlib.sha256(second).hexdigest(),
+    }
+    assert compare_annotations(b, a)["input_sha256"] == {
+        "a": hashlib.sha256(second).hexdigest(), "b": hashlib.sha256(first).hexdigest(),
+    }
+
+
+def test_changed_judgments_with_identical_statistics_have_distinct_receipts(tmp_path):
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    original = "episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n"
+    changed = "episode_id,mode,severity\ne-1,lost,severe\ne-2,preserved,none\n"
+    a.write_text(original, encoding="utf-8")
+    b.write_text(changed, encoding="utf-8")
+    before, after = compare_annotations(a, a), compare_annotations(b, b)
+    assert {k: v for k, v in before.items() if k != "input_sha256"} == {
+        k: v for k, v in after.items() if k != "input_sha256"
+    }
+    assert before["input_sha256"] != after["input_sha256"]
+
+
+def test_receipts_keep_the_analyzed_snapshots_if_files_change_during_metrics(tmp_path, monkeypatch):
+    import hashlib
+    import protocol.irr as irr
+
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    original = b"episode_id,mode,severity\ne-1,preserved,none\ne-2,lost,severe\n"
+    a.write_bytes(original)
+    b.write_bytes(original)
+    agreement = irr.percent_agreement
+
+    def replace_files(left, right):
+        a.write_bytes(b"changed after analysis input was read")
+        b.write_bytes(b"different replacement")
+        return agreement(left, right)
+
+    monkeypatch.setattr(irr, "percent_agreement", replace_files)
+    report = irr.compare_annotations(a, b)
+    assert report["mode_agreement"] == 1.0
+    assert report["input_sha256"] == {"a": hashlib.sha256(original).hexdigest(), "b": hashlib.sha256(original).hexdigest()}
+    assert a.read_bytes() != original and b.read_bytes() != original
 

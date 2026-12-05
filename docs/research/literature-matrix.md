@@ -1984,3 +1984,27 @@ informs assumption checking, not this new inventory contract or its validation.
 Only the IRR module hash changes in the candidate freeze. Authentic externally
 retained assignments, human corpus/rubric review, independent annotators,
 provider qualification and runtime authorization remain required.
+
+
+## 2026-12-05 — Annotation input receipts and specification-evaluation boundaries
+
+Search/read: 2026-12-05. Screened requirements defects and LLM-assisted
+specification, agent/process evaluation, provenance, empirical methods and
+product integration; deduplicated by title/DOI against this matrix. Read the
+primary workshop paper through methods, datasets, metrics, results and threats;
+checked the official proceedings listing and DOI metadata. Previously
+incorporated sources were not duplicated.
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Darif, Benlagote and El Boussaidi, [Evaluating Template- and Model-Guided LLMs for Requirements Specification](https://doi.org/10.1109/REW72749.2026.00056), MoDRE 2026 workshop, REW pp. 321–330; workshop proceedings, not main RE research track; [primary paper](https://www.modre.ece.mcgill.ca/proceedings/MoDRE2026_4.pdf) | Template/context comparison: 98 inputs, 146 reference behaviors, two ARINC 653 datasets, three models, 138 configurations. | Few-shot performs best; within-dataset examples without held-out split, temperature 0.2 without reported repeated trials, one domain/template and conditional metrics limit transfer. | Thesis: adjacent specification evidence. Experiment: retain project holdout, repetitions and constraint labels. Product: no established ROI. Action: protocol boundary; no imported rate, label or configuration. | 6/10: inspectable workshop method and explicit threats; restricted evaluation, no independent replication here. |
+
+Independent implementation follow-through: CSV agreement reports now include
+SHA-256 receipts for the same raw input snapshots parsed for metrics. Three new
+tests expose the old absence of receipts, including changed judgments with
+identical aggregate metrics and replacement of files during metric calculation.
+All 144 affected tests pass. The candidate freeze updates only the IRR module
+hash and remains candidate. This engineering omission was independently
+identified; the paper does not establish the receipt design or validate it.
+Authentic source retention, independent annotation, corpus/rubric review,
+provider qualification and runtime authorization remain external dependencies.

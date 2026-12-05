@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import csv
+import hashlib
+import io
 import math
 import random
 from collections import Counter
@@ -10,8 +12,12 @@ from typing import Any, Mapping, Sequence
 
 
 def load_annotations(path: Path | str) -> list[dict[str, str]]:
+    return _annotations_from_bytes(Path(path).read_bytes())
+
+
+def _annotations_from_bytes(payload: bytes) -> list[dict[str, str]]:
     rows: list[dict[str, str]] = []
-    with Path(path).open(encoding="utf-8", newline="") as handle:
+    with io.StringIO(payload.decode("utf-8"), newline="") as handle:
         reader = csv.DictReader(handle)
         if reader.fieldnames is not None and len(set(reader.fieldnames)) != len(reader.fieldnames):
             raise ValueError("annotation file has duplicate column names")
@@ -80,8 +86,10 @@ def compare_annotations(
         if len(set(ids)) != len(ids):
             raise ValueError("expected item inventory must contain unique IDs")
         expected = set(ids)
-    ann_a = load_annotations(path_a)
-    ann_b = load_annotations(path_b)
+    bytes_a = Path(path_a).read_bytes()
+    bytes_b = Path(path_b).read_bytes()
+    ann_a = _annotations_from_bytes(bytes_a)
+    ann_b = _annotations_from_bytes(bytes_b)
 
     by_id_a = {row["episode_id"]: row for row in ann_a}
     by_id_b = {row["episode_id"]: row for row in ann_b}
@@ -96,6 +104,10 @@ def compare_annotations(
 
     return {
         "n_items": len(common_ids),
+        "input_sha256": {
+            "a": hashlib.sha256(bytes_a).hexdigest(),
+            "b": hashlib.sha256(bytes_b).hexdigest(),
+        },
         "coverage": {
             "comparison_policy": "intersection_only",
             "n_items_a": len(by_id_a),
