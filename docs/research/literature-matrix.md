@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1841,3 +1841,15 @@ Search date: 2026-12-04. Two standard web searches (requirement smells and LLM-g
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material. No source contradicts a current decision.
 
 **Offline action (test, not a literature claim).** `test_every_recent_dated_section_declares_decision_impact` now requires each dated section from 2026-11-26 on to state its decision impact; it failed on the 2026-11-29 StepShield section, which now carries the statement.
+
+## 2026-12-05 entry: Tang et al., How Coding Agents Fail Their Users (promoted from abstract-level to scored)
+
+Search and reading date: 2026-12-05. The 2026-12-04 log listed this preprint as read at abstract level only and not scored. The full text (arXiv HTML, first ~100k of ~110k characters; the last ~9.5k characters were not read) was read today: research questions, dataset, annotation method, taxonomy, results and the authors' stated limitations. No new web search was run; Tang et al. is the only source handled today.
+
+| Source / status | Question, sample and method | Findings / limitations | Thesis, experiment, product and action | Credibility |
+| --- | --- | --- | --- | ---: |
+| Tang, Chen, Xu, Shi, McMillan, Li, Huang, Dong, [*How Coding Agents Fail Their Users*](https://arxiv.org/abs/2605.29442), arXiv preprint v2, Aug 2026; no venue listed, not peer-reviewed | Which forms, causes, outcomes and resolutions of agent-developer misalignment occur in real use? 20,574 IDE/CLI sessions from 1,639 repositories (SpecStory and SWE-chat); an LLM extractor plus an LLM filter kept 16,118 of 29,896 candidate episodes; taxonomy built by two researchers; an LLM judge labelled all episodes | Developer Constraint Violation is the most common symptom (38.33%), Inaccurate Self-Reporting 22.58%; 90.50% of episodes cost only effort or trust. Cause "Cannot Determine" covers 26.85% because chat logs lack project state. Human checks: precision 0.93 on 200 records, recall 1.77/2.00 on 30 sessions, inter-rater agreement 0.78 as exact-match percent agreement (not kappa) on 100 records, LLM judge accuracy 0.82. Limits stated by the authors: opt-in early-adopter sample, only pushback-visible failures (silent loss is missing), IDE/CLI and time trends confounded with model and task mix, cause labels weakest | Thesis: observational evidence that constraint violation is a frequent real failure form, which motivates the problem but does not test H1 or H2. Detection by developer pushback is the opposite of our design: it observes only failures someone noticed, whereas T1-T3 provenance targets losses before T4 is inspected. The 26.85% undeterminable causes support, as motivation only, the claim that artifacts without trajectory state cannot attribute loss. Experiment: a reminder that LLM-judged labels need a human-adjudicated subset and chance-corrected agreement; our label plane already uses blind human labels and Krippendorff alpha (`label_plane/irr.py`), so no change. Product: shows user demand for constraint-violation and self-report auditing; not validation of the product. Action: none on frozen material; cite as motivating context only | 6 |
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material. The source does not measure requirement-condition loss and contradicts no current decision. Credibility 6/10: large and transparent (replication package) but a non-peer-reviewed preprint, an LLM-labelled corpus, a self-selected sample and no chance-corrected agreement.
+
+**Offline action (test, not a literature claim).** `test_credibility_scores_are_between_zero_and_ten` now rejects any scored matrix row whose final credibility cell is outside 0-10.
