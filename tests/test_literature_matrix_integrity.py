@@ -60,3 +60,13 @@ def test_every_recent_dated_section_declares_decision_impact() -> None:
         if m and m.group(1) >= "2026-11-26" and "Decision impact" not in part:
             missing.append(part.splitlines()[0][:80])
     assert not missing, f"sections without a 'Decision impact' statement: {missing}"
+
+
+def test_credibility_scores_are_between_zero_and_ten() -> None:
+    """The matrix policy scores credibility on a 0-10 scale."""
+    bad = []
+    for cells in scored_rows():
+        m = re.match(r"\s*\**\s*(\d+(?:\.\d+)?)", cells[-1])
+        if m and not 0 <= float(m.group(1)) <= 10:
+            bad.append((cells[0][:60], cells[-1]))
+    assert not bad, f"credibility outside 0-10: {bad}"
