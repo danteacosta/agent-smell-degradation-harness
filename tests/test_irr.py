@@ -451,3 +451,39 @@ def test_receipts_keep_the_analyzed_snapshots_if_files_change_during_metrics(tmp
     assert report["input_sha256"] == {"a": hashlib.sha256(original).hexdigest(), "b": hashlib.sha256(original).hexdigest()}
     assert a.read_bytes() != original and b.read_bytes() != original
 
+
+
+@pytest.mark.parametrize("body", [
+    'episode_id,mode,severity,notes\ne-1,preserved,none,"unfinished\ne-2,lost,severe,second\n',
+    'episode_id,mode,severity,notes\ne-1,preserved,none,"note"trailing\ne-2,lost,severe,second\n',
+    'episode_id,mode,severity,"notes\ne-1,preserved,none,first\ne-2,lost,severe,second\n',
+])
+@pytest.mark.parametrize("entry_point", ["load", "compare"])
+def test_annotation_csv_rejects_malformed_quoted_records(tmp_path, body, entry_point):
+    path = tmp_path / "malformed.csv"
+    path.write_text(body, encoding="utf-8")
+    with pytest.raises(ValueError, match="malformed annotation CSV"):
+        if entry_point == "load":
+            load_annotations(path)
+        else:
+            compare_annotations(path, path)
+
+
+def test_annotation_csv_preserves_escaped_quotes_and_multiline_records(tmp_path):
+    import csv
+    import hashlib
+
+    path = tmp_path / "quoted.csv"
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["episode_id", "mode", "severity", "notes"])
+        writer.writerow(['épisode,"1"', "preserved", "none", 'quoted "judgment", and\nnewline'])
+        writer.writerow(["e-2", "lost", "severe", ""])
+    assert load_annotations(path) == [
+        {"episode_id": 'épisode,"1"', "mode": "preserved", "severity": "none"},
+        {"episode_id": "e-2", "mode": "lost", "severity": "severe"},
+    ]
+    report = compare_annotations(path, path, expected_item_ids=['épisode,"1"', "e-2"])
+    assert report["n_items"] == 2
+    assert report["mode_agreement"] == report["severity_agreement"] == 1.0
+    assert report["input_sha256"] == dict.fromkeys(("a", "b"), hashlib.sha256(path.read_bytes()).hexdigest())

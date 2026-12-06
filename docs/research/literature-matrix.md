@@ -2008,3 +2008,30 @@ hash and remains candidate. This engineering omission was independently
 identified; the paper does not establish the receipt design or validate it.
 Authentic source retention, independent annotation, corpus/rubric review,
 provider qualification and runtime authorization remain external dependencies.
+
+
+## 2026-12-06 — Annotation transport integrity and propagation hypotheses
+
+Search/read: 2026-12-06. Screened requirement defects and LLM specification,
+agent/process evaluation, provenance, empirical methods and product integration.
+Deduplicated by DOI/title. Existing elicitation, NFR and requirements-generation
+papers resurfaced without a verified update. Read the new RE paper's author
+postprint: abstract, synthesis design, evidence-inclusion rules, results and
+validity threats; checked author publication metadata. The specification-
+explicitness lead remains deferred: the primary arXiv record was inaccessible,
+and aggregator venue claims were not adopted.
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Saeeda, Yu, Johansson, Knauss and Warg, [Annotation Requirements to Annotation Errors: A Causal Modelling Analysis for AI-enabled Perception Systems Development](https://doi.org/10.1109/RE68928.2026.00008), RE 2026 pp. 13–24; peer-reviewed conference, [author postprint read](https://www.warg.org/fredrik/publ/re2026/AnnotationReqToErrors_RE2026_postprint_cover.pdf) | How do annotation requirements relate to errors? Synthesis of two prior analyses of the same 19 interviews/20 participants; theory-informed DAGs. | Links ambiguity, drift and governance to annotation errors as propagation hypotheses, not estimated causal effects. Automotive context, modeller bias, unmeasured confounding and unlogged candidate-edge totals limit inference. | Thesis: adjacent annotation-governance context. Experiment: retain separate import and semantic-review gates. Product: trace paths are hypotheses. Action: protocol boundary, no imported taxonomy or effect. | 7/10: reviewed, explicit inclusion rules and linked artifacts; qualitative synthesis without independent reconstruction. |
+
+Independent implementation follow-through: enable strict CSV parsing and
+translate parser errors to a contextual ValueError before any report is returned.
+The old loader accepted malformed quoted notes, including an unclosed field
+that absorbed the next intended record; some comparison cases instead failed
+later with undefined-alpha errors. Six new contract cases fail against the old
+implementation; one valid escaped/multiline control passes before and after.
+All 151 affected tests pass. Only the IRR module hash changes in the candidate
+freeze. This concrete parser defect is independently reproduced, not a finding
+of the paper. Review staffing, authentic assignments, corpus/rubric approval,
+provider qualification and collection authorization remain external dependencies.

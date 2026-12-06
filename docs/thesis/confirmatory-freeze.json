@@ -1,7 +1,4 @@
 {
-  "schema_version": "confirmatory-freeze/v1",
-  "status": "candidate",
-  "hash_algorithm": "sha256",
   "files": {
     "agents/checkpoints.py": "dcbabd92b895156bf9866c10635428a231d999c8c2cdc46371f8f88f35df7fa4",
     "agents/live.py": "a9589741d313833a4fee4b296ab041c721a67e2acda159584abe425051e4f0f1",
@@ -21,8 +18,11 @@
     "feature_plane/deployable.py": "bd43b233acc233579b3390bcc7e4dbe3eadfd698f9dd3a5735b07e2a31ab6412",
     "label_plane/annotation_protocol.py": "0584bc48529fd22ee4fa483d58bb9f0bd85a88a3eba5e9237051d6989ed21111",
     "label_plane/human_annotation/__init__.py": "b048886be6c9569885b79309b376f9d17370f5839ba21d720cf28a0d6cfcbca6",
-    "protocol/irr.py": "8d7abb9ef4cdbaf59e5e961609cdad738416b41883e4b34b34ab1088d6b1a522",
+    "protocol/irr.py": "a3ce5a90aa52994684795856da93cb50028571b38e4f29377746455ac4c8fa96",
     "protocol/power.py": "1294a4eb2b5bc294e6bd2b7e0ebbab67ac05eb3067eefd941c8d3a54996db624",
     "tasks/annotation_rubric.json": "d9159fc6b5023496cef05e16ce5a73b4f7a2d4901eb0747c41a1bbb3c60b7171"
-  }
+  },
+  "hash_algorithm": "sha256",
+  "schema_version": "confirmatory-freeze/v1",
+  "status": "candidate"
 }

@@ -1465,3 +1465,41 @@ uses conditional structural/slot metrics and a weighted composite. These do
 not establish our per-constraint preservation outcome or temporal H2.
 Keep project holdout and repeated runs; do not substitute within-dataset
 examples or low temperature. No metric, hypothesis or primary-task change.
+
+
+## Reject malformed quoted annotation CSV records — 2026-12-06
+
+The raw-snapshot parser now uses `csv.DictReader(..., strict=True)` and
+translates `csv.Error` into `ValueError("malformed annotation CSV")`.
+The loader previously accepted an unterminated quoted notes field that consumed
+the following intended record, then discarded the notes. Equal inventories and
+raw-byte receipts could still describe the resulting smaller parsed inventory;
+neither check establishes syntactic validity. A comparison could also reach an
+undefined-alpha error after corruption instead of diagnosing malformed CSV.
+
+Six new contract cases cover an unterminated header field, an unterminated
+record field and trailing characters after a closing quote, through both
+`load_annotations` and `compare_annotations`. All fail against the old
+implementation, although the degenerate comparison cases already raised
+unrelated metric errors. A valid writer-produced control preserves escaped
+quotes, commas, Unicode IDs, CRLF, multiline notes, explicit empty notes,
+exact planned inventory and raw-byte hashes. All 151 affected IRR, annotation
+and candidate-freeze tests pass.
+
+This is the standard Python CSV parser's strict dialect behavior, not a claim
+of exhaustive RFC conformance, semantic validation or coverage of every import
+format. Validity of labels and reviewer independence remain separate gates.
+Malformed files are rejected without repair or overwrite; correct the source
+under controlled provenance and rerun. Agreement formulas, thresholds, primary
+task, H1/H2, feature/label boundaries and project-level inference are unchanged.
+Only the IRR module digest changes in the candidate freeze; status remains
+`candidate`. The fresh engineering audit still returns `no_go`: 12 blockers,
+zero reviewed intents and zero qualified providers. No provider runtime occurred.
+
+### Annotation governance motivates checks without proving causal paths
+
+[Saeeda et al.](https://doi.org/10.1109/RE68928.2026.00008) explicitly treat
+their qualitative DAG edges as propagation hypotheses. Preserve that limit:
+our reproducible import check does not validate a causal explanation, independent
+annotation, H1/H2 or product effectiveness. The parser defect was found directly,
+not inferred from that source.

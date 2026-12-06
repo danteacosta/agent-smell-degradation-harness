@@ -17,25 +17,28 @@ def load_annotations(path: Path | str) -> list[dict[str, str]]:
 
 def _annotations_from_bytes(payload: bytes) -> list[dict[str, str]]:
     rows: list[dict[str, str]] = []
-    with io.StringIO(payload.decode("utf-8"), newline="") as handle:
-        reader = csv.DictReader(handle)
-        if reader.fieldnames is not None and len(set(reader.fieldnames)) != len(reader.fieldnames):
-            raise ValueError("annotation file has duplicate column names")
-        required = {"episode_id", "mode", "severity"}
-        if reader.fieldnames is None or not required.issubset(set(reader.fieldnames)):
-            missing = required - set(reader.fieldnames or [])
-            raise ValueError(f"annotation file missing columns: {sorted(missing)}")
-        seen: set[str] = set()
-        for line, row in enumerate(reader, start=2):
-            if any(row[key] is None or not row[key].strip() for key in required):
-                raise ValueError(f"annotation row {line} has blank or missing required values")
-            if None in row or any(value is None for value in row.values()):
-                raise ValueError(f"annotation row {line} has a column count that differs from the header")
-            episode_id = row["episode_id"]
-            if episode_id in seen:
-                raise ValueError(f"duplicate episode_id in annotation row {line}")
-            seen.add(episode_id)
-            rows.append({key: row[key] for key in required})
+    try:
+        with io.StringIO(payload.decode("utf-8"), newline="") as handle:
+            reader = csv.DictReader(handle, strict=True)
+            if reader.fieldnames is not None and len(set(reader.fieldnames)) != len(reader.fieldnames):
+                raise ValueError("annotation file has duplicate column names")
+            required = {"episode_id", "mode", "severity"}
+            if reader.fieldnames is None or not required.issubset(set(reader.fieldnames)):
+                missing = required - set(reader.fieldnames or [])
+                raise ValueError(f"annotation file missing columns: {sorted(missing)}")
+            seen: set[str] = set()
+            for line, row in enumerate(reader, start=2):
+                if any(row[key] is None or not row[key].strip() for key in required):
+                    raise ValueError(f"annotation row {line} has blank or missing required values")
+                if None in row or any(value is None for value in row.values()):
+                    raise ValueError(f"annotation row {line} has a column count that differs from the header")
+                episode_id = row["episode_id"]
+                if episode_id in seen:
+                    raise ValueError(f"duplicate episode_id in annotation row {line}")
+                seen.add(episode_id)
+                rows.append({key: row[key] for key in required})
+    except csv.Error as exc:
+        raise ValueError("malformed annotation CSV") from exc
     return rows
 
 
