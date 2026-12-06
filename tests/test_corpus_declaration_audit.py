@@ -120,3 +120,22 @@ def test_llm_only_clean_variant_realism_is_a_distinct_warning() -> None:
         r["manipulation_check"]["reviewer_id"] = "human-annotator-1"
     report = audit_corpus_declarations(PLAN, m)
     assert not any(w.startswith("clean_variant_realism_llm_only") for w in report["warnings"])
+
+
+def test_few_projects_and_single_family_are_descriptive_warnings() -> None:
+    report = audit_corpus_declarations(PLAN, MANIFEST)
+    assert report["consistent"] is True
+    assert any(w.startswith("few_projects") for w in report["warnings"])
+    assert any(w.startswith("single_defect_family") for w in report["warnings"])
+
+
+def test_multiple_families_and_many_projects_clear_both_warnings() -> None:
+    m = copy.deepcopy(MANIFEST)
+    for i, r in enumerate(m["records"]):
+        r["project_id"] = f"P{i}"
+        r["defect_family"] = "family_a" if i % 2 else "family_b"
+        r["near_clone_group"] = f"g{i}"
+    m["project_count"] = len(m["records"])
+    # 12 distinct projects >= advisory threshold of 10
+    warnings = audit_corpus_declarations(PLAN, m)["warnings"]
+    assert not any(w.startswith(("few_projects", "single_defect_family")) for w in warnings)
