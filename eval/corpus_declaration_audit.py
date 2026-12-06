@@ -22,6 +22,9 @@ from typing import Any, Mapping
 SCHEMA_VERSION = "corpus-declaration-audit/v1"
 _REQUIRED_RIGHTS = ("derivative_use_allowed", "external_provider_processing_allowed")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+# Advisory heuristic only (not a power calculation, not a gate): cluster-resampling
+# inference is fragile with few clusters. Real power lives in scripts/confirmatory_power.py.
+_FEW_PROJECTS_ADVISORY = 10
 _MANIPULATION_FLAGS = (
     "clean_variant_realistic",
     "constraint_independently_auditable",
@@ -142,6 +145,19 @@ def audit_corpus_declarations(plan: Mapping[str, Any], manifest: Mapping[str, An
         warnings.append(
             f"project_concentration: one project holds {max_share:.0%} of records; "
             "project-level split and clustered bootstrap would be fragile"
+        )
+    if records and projects < _FEW_PROJECTS_ADVISORY:
+        warnings.append(
+            f"few_projects: only {projects} project cluster(s) (< {_FEW_PROJECTS_ADVISORY}, advisory "
+            "heuristic); project-level holdout and clustered bootstrap intervals would be unstable, so "
+            "any pre-pilot estimate is descriptive and not a basis for the confirmatory sample size"
+        )
+    families = {str(r.get("defect_family", "")).strip() for r in records} - {""}
+    if records and len(families) == 1:
+        warnings.append(
+            f"single_defect_family: every record has defect_family={sorted(families)[0]!r}; "
+            "H1 cannot be assessed across requirement-defect families from this corpus, and results "
+            "must not be described as covering other smell classes"
         )
     if records:
         warnings.append(

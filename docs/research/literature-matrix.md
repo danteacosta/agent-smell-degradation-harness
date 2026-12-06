@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1853,3 +1853,11 @@ Search and reading date: 2026-12-05. The 2026-12-04 log listed this preprint as 
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material. The source does not measure requirement-condition loss and contradicts no current decision. Credibility 6/10: large and transparent (replication package) but a non-peer-reviewed preprint, an LLM-labelled corpus, a self-selected sample and no chance-corrected agreement.
 
 **Offline action (test, not a literature claim).** `test_credibility_scores_are_between_zero_and_ten` now rejects any scored matrix row whose final credibility cell is outside 0-10.
+
+## 2026-12-06 search log (no new scored source)
+
+Search date: 2026-12-06. One standard web search (requirement-quality defects, LLM agents, downstream code generation and acceptance criteria) and one abstract-page fetch. Every result was already handled: arXiv 2609.29208, 2501.04810, 2606.25550, 2507.20439, 2511.17762 and Onagh and Nayebi (2611.20195) are in this matrix. No source was newly read or scored. The fetch of 2611.20195 returned abstract-level information only and gave an unreconciled venue statement (abstract page text suggests ICSE 2026 for a November 2026 submission); the existing entry's venue label should be checked against the source before it is quoted in thesis text.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material. No source contradicts a current decision.
+
+**Offline action (test, not a literature claim).** `eval/corpus_declaration_audit.py` now emits two descriptive warnings, `few_projects` (fewer than 10 project clusters; an advisory heuristic, not a power calculation) and `single_defect_family` (all records share one defect family). The checked-in 12-record, 6-project, single-family pre-pilot corpus triggers both; neither changes `consistent` or approves anything. Tests: `tests/test_corpus_declaration_audit.py`.
