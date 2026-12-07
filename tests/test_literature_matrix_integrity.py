@@ -70,3 +70,19 @@ def test_credibility_scores_are_between_zero_and_ten() -> None:
         if m and not 0 <= float(m.group(1)) <= 10:
             bad.append((cells[0][:60], cells[-1]))
     assert not bad, f"credibility outside 0-10: {bad}"
+
+
+def test_arxiv_rows_state_their_evidence_status() -> None:
+    """Policy: preprints are labelled as such and never passed off as peer-reviewed.
+
+    A scored row whose source is an arXiv link (and not also a DOI link) must say
+    'preprint', 'peer-reviewed', 'accepted', 'report', or name a venue/track
+    (workshop, track, SANER, ICSE, FSE, ASE, MSR) in its source/status cell.
+    """
+    unlabeled = []
+    for cells in scored_rows():
+        src = cells[0] + " " + (cells[1] if len(cells) > 1 else "")
+        if "arxiv.org" in cells[0] and "doi.org/10." not in cells[0]:
+            if not re.search(r"preprint|peer-reviewed|accepted|report|workshop|track|SANER|ICSE|FSE|ASE|MSR", src, re.I):
+                unlabeled.append(cells[0][:70])
+    assert not unlabeled, f"arXiv rows without a status label: {unlabeled}"
