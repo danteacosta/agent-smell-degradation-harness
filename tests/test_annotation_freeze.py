@@ -121,3 +121,40 @@ def test_duplicate_selection_ids_exactly_match_visible_packet_ids(task_kind):
     assert set(selection['duplicate_item_ids']) == {t['item_id'] for t in tasks if t['duplicate_subset']}
     assert {t['item_id'] for t in tasks} == {r['item_id'] for r in rows}
     assert prepare(list(reversed(rows)),fraction=.5,seed=17) == (tasks,selection)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("condition", "defective"),
+    ("provider_name", "provider-under-test"),
+    ("terminal_label", "lost"),
+    ("trace", {"T4": "terminal evidence"}),
+    ("metadata", {"variant": "clean", "oracle_label": "preserved"}),
+    ("future_extension", "unreviewed"),
+])
+def test_requirement_packet_validator_rejects_unreviewed_extra_fields(field, value):
+    from label_plane.annotation_protocol import validate_blinded_payload
+
+    tasks, _ = freeze_blinded_tasks([
+        {"item_id": "item-café", "presented_text": "Reject expired requests."}
+    ], fraction=1)
+    packet = {**tasks[0], field: value}
+    before = json.dumps(packet, ensure_ascii=False, sort_keys=True)
+    with pytest.raises(ValueError, match="invalid field set"):
+        validate_blinded_payload(packet)
+    assert json.dumps(packet, ensure_ascii=False, sort_keys=True) == before
+
+
+def test_requirement_packet_validator_preserves_the_frozen_payload_contract():
+    from label_plane.annotation_protocol import validate_blinded_payload
+
+    tasks, selection = freeze_blinded_tasks([
+        {"item_id": "item-café", "presented_text": "Preserve café names.\nReject expired requests.",
+         "condition": "defective", "metadata": {"oracle_label": "lost"}}
+    ], fraction=1, seed=17)
+    packet = tasks[0]
+    assert set(packet) == {"item_id", "presented_text", "rubric_version", "duplicate_subset"}
+    before = json.dumps(packet, ensure_ascii=False, sort_keys=True)
+    validate_blinded_payload(packet)
+    assert json.dumps(packet, ensure_ascii=False, sort_keys=True) == before
+    assert packet["presented_text"] == "Preserve café names.\nReject expired requests."
+    assert selection["duplicate_item_ids"] == [packet["item_id"]]

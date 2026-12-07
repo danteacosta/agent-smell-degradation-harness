@@ -1503,3 +1503,44 @@ their qualitative DAG edges as propagation hypotheses. Preserve that limit:
 our reproducible import check does not validate a causal explanation, independent
 annotation, H1/H2 or product effectiveness. The parser defect was found directly,
 not inferred from that source.
+
+
+## Reject unreviewed fields in blinded requirement-task packets — 2026-12-07
+
+`validate_blinded_payload` now accepts exactly the established requirement-task
+fields: `item_id`, `presented_text`, `rubric_version` and
+`duplicate_subset`. Existing explicit forbidden-field and missing-field errors
+remain. Any additional key raises `ValueError("blinded payload has an invalid
+field set")`; the validator does not silently strip or repair the packet.
+
+Previously, a complete payload with extra `condition`, `provider_name`,
+`terminal_label`, `trace` or nested `metadata` could pass this checker.
+A neutral future extension also passed without a contract review. Six new cases
+reproduce that acceptance, then verify rejection without modifying the input.
+A positive control uses real synthetic output from `freeze_blinded_tasks`,
+preserving Unicode, multiline text and duplicate-selection identity.
+All 158 affected annotation, IRR and freeze tests pass.
+
+The producer already emitted only those four fields. This closes a standalone
+validator gap; it does not demonstrate that previously emitted packets leaked.
+The primary outcome packet already has its own exact-field check and is
+unchanged. Allowed-field values, visible identifiers, presentation/UI behavior,
+file names and human procedures may still reveal experimental information.
+Exact keys do not prove semantic blinding, independence, label validity or an
+absence of leakage throughout the experiment. Review the actual final packets
+and distribution channel before annotation. A future optional field requires
+explicit contract review rather than validator permissiveness.
+
+Only the annotation protocol module hash changes in the candidate manifest;
+status remains `candidate`. The fresh engineering readiness audit remains
+`no_go`: 12 blockers, zero reviewed intents and zero qualified providers.
+No provider collection, new labels, H1/H2 claims, metric or primary-task changes
+occurred.
+
+### A quality-category corpus does not supply condition-preservation labels
+
+[GitReq](https://doi.org/10.1109/SERA69989.2026.11618658) is a classification
+resource, not our paired outcome corpus. Its filtering can exclude precisely
+the ambiguous cases we study. Any intake still requires license/provenance,
+constraint and manipulation review. Neither zero-shot evaluation nor public
+source lineage proves non-exposure during model training.

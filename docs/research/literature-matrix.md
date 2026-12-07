@@ -2035,3 +2035,30 @@ All 151 affected tests pass. Only the IRR module hash changes in the candidate
 freeze. This concrete parser defect is independently reproduced, not a finding
 of the paper. Review staffing, authentic assignments, corpus/rubric approval,
 provider qualification and collection authorization remain external dependencies.
+
+
+## 2026-12-07 — Exact blinded packet fields and GitReq intake boundary
+
+Search/read: 2026-12-07. Screened requirement defects/acceptance generation,
+agent/process evaluation, provenance, empirical methods and product integration.
+Deduplicated by DOI/title. Read GitReq's full author v1 manuscript via
+ResearchGate, including mining/filtering, annotation, evaluation and limitations;
+checked IEEE metadata and the official SERA program separately. Previously
+incorporated studies were not duplicated. RSGA is a newly screened RE research
+lead: abstract and implementation overview read, full paper not yet read;
+no findings or threshold adopted from it.
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Kamal, Kabir and Islam, [GitReq: A Gold Standard Dataset for Software Quality Requirements](https://doi.org/10.1109/SERA69989.2026.11618658), SERA 2026; peer-reviewed proceedings, author v1 manuscript read ([text](https://www.researchgate.net/publication/407509951_GitReq_A_Gold_Standard_Dataset_for_Software_Quality_Requirements), arXiv:2606.21810) | Classify quality concerns: 6,302 issue texts; category-specific mining/filtering, seven annotators, four zero-shot models. | Provides issue-based category labels; excludes unclear/multiconcern cases. English OSS selection and imbalance limit transfer. Zero-shot does not establish absence of pretraining exposure. | Thesis: candidate context, not condition-loss evidence. Experiment: retain independent constraint review, pairs and project holdout. Product: category triage only. Action: protocol intake boundary; no import or license approval. | 6/10: published, inspectable method and linked materials; filtered surrogate task, author version and no package audit here. |
+
+Independent implementation follow-through: the requirement-task validator now
+requires exactly its existing four visible fields, rejecting unreviewed extra
+keys rather than relying solely on a short forbidden-name list. Six regressions
+fail against the old validator; a positive frozen-packet control passes before
+and after. All 158 affected tests pass. The producer already projected these
+four fields; no emitted payload or scientific label changed. Only the annotation
+protocol module hash changes in the candidate freeze, which remains candidate.
+The defect is independently reproduced, not established by GitReq.
+Human content/blinding review, authentic assignments, corpus/rubric approval,
+provider qualification and runtime authorization remain external gates.

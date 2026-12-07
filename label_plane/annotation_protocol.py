@@ -209,6 +209,8 @@ def validate_blinded_payload(payload: Mapping[str, Any]) -> None:
     for required in ("item_id", "presented_text", "rubric_version", "duplicate_subset"):
         if required not in payload:
             raise ValueError(f"blinded payload missing {required}")
+    if set(payload) != {"item_id", "presented_text", "rubric_version", "duplicate_subset"}:
+        raise ValueError("blinded payload has an invalid field set")
 
 
 def select_duplicate_subset(
