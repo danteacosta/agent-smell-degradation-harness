@@ -86,3 +86,17 @@ def test_arxiv_rows_state_their_evidence_status() -> None:
             if not re.search(r"preprint|peer-reviewed|accepted|report|workshop|track|SANER|ICSE|FSE|ASE|MSR", src, re.I):
                 unlabeled.append(cells[0][:70])
     assert not unlabeled, f"arXiv rows without a status label: {unlabeled}"
+
+
+def test_dated_sections_state_their_search_date() -> None:
+    """Each dated section from 2026-11-26 on repeats its date in its opening text."""
+    text = MATRIX.read_text(encoding="utf-8")
+    stale = []
+    for part in re.split(r"(?m)^(?=## )", text):
+        m = re.match(r"## (\d{4}-\d{2}-\d{2})", part)
+        if m and m.group(1) >= "2026-11-26":
+            body = part.split("\n", 1)[1][:400] if "\n" in part else ""
+            if m.group(1) not in body:
+                stale.append(m.group(1))
+    assert not stale, f"sections whose opening text lacks their own date: {stale}"
+
