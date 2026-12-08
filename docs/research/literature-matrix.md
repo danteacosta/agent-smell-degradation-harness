@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1876,3 +1876,18 @@ Venue check (carried from 2026-12-06): arXiv metadata for Onagh and Nayebi (2611
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material. No source contradicts a current decision.
 
 **Offline action (test, not a literature claim).** `test_arxiv_rows_state_their_evidence_status` now requires every scored row whose source is an arXiv link (without a DOI) to state its status (preprint, peer-reviewed, accepted, report, or a named venue/track). It passes on all 3 rows that name a venue only.
+
+## 2026-12-08 search log (no new scored source; two abstract-level candidates)
+
+Search date: 2026-12-08. Two standard web searches (requirement smells, acceptance criteria and code generation; agent-trajectory requirement violation and early detection) and two arXiv abstract-page fetches. Deduplicated by arXiv ID: 2611.32374, 2604.21505, 2606.07889, 2604.11641, 2605.08715 and 2501.04810 are already in this matrix. Two candidates are not yet in the matrix and were read at abstract level only, so they are **not scored** (policy: scoring requires method and limitations):
+
+- Feng, Zhang, Liu, Li, *Safe Actions Alone Do Not Ensure Safe Agents: Identifying Unfulfilled Obligations with Guard Models* (arXiv 2610.11773, v4 3 Nov 2026; preprint, no venue listed). ObligationBench: 240 expert-validated coding/terminal trajectories; 14 models evaluated; best model 48.97% recall and 10.00% exact match, the authors' ObligationGuard (trained on 40,000 synthetic examples) 57.52% recall and 21.67% exact match. Reported: 56.92% of GLM-5.3 trajectories in a preliminary safety-benchmark study contained unfulfilled obligations versus 30.00% with forbidden actions. This is the closest vocabulary match so far to "omission of a required action", but its obligations are safety-critical actions, not testable requirement conditions, and the abstract page states no limitations. Candidate for a full-text read (annotation protocol, expert agreement, train/test separation of synthetic data) before any entry.
+- Trong et al., *SWE-MISBEHAVIOR* (arXiv 2610.18206, v1 13 Oct 2026; preprint, no venue listed). 7.4K human-in-the-loop synthesized samples, 11 misbehaviours across code, file and system layers; reported mitigation CODE-KIT. Boundary violations (doing what was not asked), not omission of requirement conditions; adjacent context only.
+- Seen only in result lists, not opened: arXiv 2610.28989 (AgentPolicyForge) and 2610.37434 (FeatureArc).
+
+Drive check: the "Proposta de Mestrado" document (modified 2026-10-28) shows no change since the last review; the thesis documents were not edited today.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material. No source contradicts a current decision; the abstract-level candidates must not support any claim.
+
+**Offline action (test, not a literature claim).** `test_dated_sections_state_their_search_date` now requires every dated section from 2026-11-26 on to carry its own date in its opening text, so a stale or copy-pasted log cannot pass the header check.
+
