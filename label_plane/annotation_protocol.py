@@ -140,10 +140,7 @@ def validate_blinded_outcome_payload(payload: Mapping[str, Any]) -> None:
     }
     if set(payload) != required:
         raise ValueError("blinded outcome payload has an invalid field set")
-    if not str(payload["item_id"]).strip() or not str(
-        payload["generated_acceptance_criteria"]
-    ).strip():
-        raise ValueError("blinded outcome payload requires visible item and artifact")
+    _validate_blinded_scalar_fields(payload, "generated_acceptance_criteria")
     references = payload["reference_constraints"]
     if not isinstance(references, list) or not references or any(
         not isinstance(value, str) or not value.strip() for value in references
@@ -211,6 +208,15 @@ def validate_blinded_payload(payload: Mapping[str, Any]) -> None:
             raise ValueError(f"blinded payload missing {required}")
     if set(payload) != {"item_id", "presented_text", "rubric_version", "duplicate_subset"}:
         raise ValueError("blinded payload has an invalid field set")
+    _validate_blinded_scalar_fields(payload, "presented_text")
+
+
+def _validate_blinded_scalar_fields(payload: Mapping[str, Any], text_field: str) -> None:
+    for field in ("item_id", text_field, "rubric_version"):
+        if not isinstance(payload[field], str) or not payload[field].strip():
+            raise ValueError("blinded payload requires non-empty text scalar fields")
+    if not isinstance(payload["duplicate_subset"], bool):
+        raise ValueError("blinded payload duplicate_subset must be boolean")
 
 
 def select_duplicate_subset(

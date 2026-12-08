@@ -2062,3 +2062,31 @@ protocol module hash changes in the candidate freeze, which remains candidate.
 The defect is independently reproduced, not established by GitReq.
 Human content/blinding review, authentic assignments, corpus/rubric approval,
 provider qualification and runtime authorization remain external gates.
+
+
+## 2026-12-08 — Typed annotation payloads and schema/semantics separation
+
+Search/read: 2026-12-08. Screened requirements defects and LLM generation,
+agent/process evaluation, provenance, empirical methods and product integration.
+Deduplicated by DOI/title. Read Huang et al.'s complete primary paper from an
+author's site: dataset construction, schema, generation configurations,
+automated/human evaluation, results and limitations. Existing ESEM and empirical
+guidance sources were recognized without duplicate entries. RSGA and Under
+Pressure remain screened leads: abstracts/metadata read, full texts not obtained;
+no thresholds or findings imported from those leads.
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Huang, Yao, Chen and Ma, [From Use Cases to Sequence Diagrams: Schema-Constrained Generation with Large Language Models](https://doi.org/10.1109/RE68928.2026.00030), RE 2026 pp. 286–297; peer-reviewed proceedings, [primary PDF](https://chentaolue.github.io/pub-papers/re26.pdf) | Diagram generation: 26 use cases from one project, two models/four configurations; GPT-5.1 matching, ten-case human mapping check and two expert raters. | Schema configurations eliminate observed compile errors, not all semantic errors. One project; compiled-only semantic averages and incomplete behavioral equivalence limit transfer. | Thesis: adjacent structured-generation evidence. Experiment: retain separate syntax and condition-preservation checks. Product: valid schema is not semantic approval. Action: protocol boundary; no metric or rate imported. | 7/10: reviewed, explicit method and linked package; narrow corpus, generator/judge overlap and no independent rerun here. |
+
+Independent implementation follow-through: both blinded-payload validators now
+require nonempty string scalar fields and a genuine boolean duplicate flag;
+they reject nested objects, nulls and coercible substitutes rather than
+stringifying them. Twenty new contract cases fail against the old code; nineteen
+were accepted, while blank outcome text was already rejected with a different
+diagnostic. Two positive controls preserve valid text and true/false flags.
+All 180 affected tests pass. Only the annotation protocol module digest changes
+in the candidate freeze, which remains candidate. This validator defect was
+reproduced independently; the paper does not establish the implementation fix.
+Actual packet/content review, independent annotation, corpus/rubric approval,
+provider qualification and runtime authorization remain external dependencies.

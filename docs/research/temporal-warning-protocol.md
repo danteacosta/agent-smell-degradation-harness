@@ -1544,3 +1544,44 @@ resource, not our paired outcome corpus. Its filtering can exclude precisely
 the ambiguous cases we study. Any intake still requires license/provenance,
 constraint and manipulation review. Neither zero-shot evaluation nor public
 source lineage proves non-exposure during model training.
+
+
+## Validate blinded packet scalar values without coercion — 2026-12-08
+
+The requirement and primary-outcome payload validators now share strict scalar
+checks after their existing field-set checks. `item_id`, the visible text
+field (`presented_text` or `generated_acceptance_criteria`) and
+`rubric_version` must be nonempty strings. `duplicate_subset` must be a
+boolean: integers 0/1 and the string "false" are rejected. Whitespace is used
+only to test emptiness; valid original text is not trimmed or rewritten.
+
+Previously, exact allowed keys could carry objects with experimental metadata,
+nulls or invalid rubric values. The outcome checker even tested text through
+`str(...)`, so a null or mapping could satisfy its nonempty check.
+Twenty new contract cases fail against the previous implementation. Nineteen
+were accepted; the blank outcome-text case was already rejected, but with a
+different diagnostic. Two positive controls preserve Unicode, multiline and
+surrounding whitespace, both actual boolean values and input immutability.
+All 180 affected annotation, IRR and candidate-freeze tests pass.
+
+This is a validator boundary, not a claim that historically emitted packets
+contained these values. Record constructors and visible strings may still encode
+experimental information; a JSON string containing metadata is still text.
+This change is not semantic sanitization, full rubric-version authorization,
+identifier anonymization, proof of independence or experiment-wide absence of
+leakage. Review the actual packet and delivery UI before annotation.
+Existing reference-constraint list checks and forbidden-field rejection remain.
+
+Only the annotation protocol module digest changes in the candidate manifest;
+status remains `candidate`. The fresh engineering readiness check still reports
+`no_go`: 12 blockers, zero reviewed intents and zero qualified providers.
+No providers were executed. H1/H2, primary task, labels, metric formulas,
+thresholds, project grouping and the feature/label boundary are unchanged.
+
+### Schema validity and semantic preservation require different evidence
+
+[Huang et al.](https://doi.org/10.1109/RE68928.2026.00030) evaluate compilation
+separately from semantic diagram alignment and acknowledge incomplete behavioral
+equivalence. Retain that distinction here: passing packet structure checks does
+not validate condition-preservation judgments, H2 or product effectiveness.
+The payload bug was directly reproduced, not inferred from this study.

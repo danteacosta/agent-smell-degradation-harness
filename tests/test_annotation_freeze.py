@@ -158,3 +158,56 @@ def test_requirement_packet_validator_preserves_the_frozen_payload_contract():
     assert json.dumps(packet, ensure_ascii=False, sort_keys=True) == before
     assert packet["presented_text"] == "Preserve café names.\nReject expired requests."
     assert selection["duplicate_item_ids"] == [packet["item_id"]]
+
+
+@pytest.mark.parametrize("task_kind", ["requirement", "outcome"])
+@pytest.mark.parametrize("field,value", [
+    ("item_id", None),
+    ("item_id", {"variant": "defective"}),
+    ("text", None),
+    ("text", {"oracle_label": "lost"}),
+    ("text", " \t"),
+    ("rubric_version", {"provider": "secret"}),
+    ("rubric_version", ""),
+    ("duplicate_subset", "false"),
+    ("duplicate_subset", 0),
+    ("duplicate_subset", 1),
+])
+def test_blinded_payload_validators_reject_invalid_scalar_values(task_kind, field, value):
+    from label_plane.annotation_protocol import (
+        BlindedAnnotationTask, BlindedOutcomeTask,
+        validate_blinded_payload, validate_blinded_outcome_payload,
+    )
+    if task_kind == "requirement":
+        payload = BlindedAnnotationTask("item-café", "Reject expired requests.", "rubric-v3").to_annotation_payload()
+        validate = validate_blinded_payload
+        text_field = "presented_text"
+    else:
+        payload = BlindedOutcomeTask("item-café", "Reject expired requests.",
+            ("Reject after five minutes.",)).to_annotation_payload()
+        validate = validate_blinded_outcome_payload
+        text_field = "generated_acceptance_criteria"
+    payload[text_field if field == "text" else field] = value
+    before = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    with pytest.raises(ValueError, match="non-empty text scalar|boolean"):
+        validate(payload)
+    assert json.dumps(payload, ensure_ascii=False, sort_keys=True) == before
+
+
+@pytest.mark.parametrize("duplicate", [False, True])
+def test_blinded_scalar_validation_preserves_valid_visible_content(duplicate):
+    from label_plane.annotation_protocol import (
+        BlindedAnnotationTask, BlindedOutcomeTask,
+        validate_blinded_payload, validate_blinded_outcome_payload,
+    )
+    text = " Preserve café names.\nReject expired requests. "
+    packets = [
+        (BlindedAnnotationTask("item-café", text, "rubric-v3", duplicate).to_annotation_payload(), validate_blinded_payload),
+        (BlindedOutcomeTask("item-café", text, ("Reject after five minutes.",),
+            duplicate_subset=duplicate).to_annotation_payload(), validate_blinded_outcome_payload),
+    ]
+    for packet, validate in packets:
+        before = json.dumps(packet, ensure_ascii=False, sort_keys=True)
+        validate(packet)
+        assert json.dumps(packet, ensure_ascii=False, sort_keys=True) == before
+        assert packet["duplicate_subset"] is duplicate
