@@ -100,3 +100,20 @@ def test_dated_sections_state_their_search_date() -> None:
                 stale.append(m.group(1))
     assert not stale, f"sections whose opening text lacks their own date: {stale}"
 
+
+
+def test_resolved_pending_candidates_are_scored_and_scored_ones_are_marked_resolved() -> None:
+    """A bullet listing an abstract-level (unscored) arXiv candidate must say
+    'Resolved' once that ID appears in a scored row."""
+    text = MATRIX.read_text(encoding="utf-8")
+    scored_ids = {
+        (doi or arxiv).lower() for cells in scored_rows() for doi, arxiv in ID.findall(cells[0])
+    }
+    stale = []
+    for line in text.splitlines():
+        if not line.startswith("- "):
+            continue
+        m = re.search(r"arXiv (\d{4}\.\d{4,5})", line)
+        if m and m.group(1) in scored_ids and "Resolved" not in line:
+            stale.append(m.group(1))
+    assert not stale, f"scored but still listed as pending without 'Resolved': {stale}"
