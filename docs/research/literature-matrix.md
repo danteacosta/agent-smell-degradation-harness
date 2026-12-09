@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-11-02
+Last updated: 2026-12-09
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -2090,3 +2090,30 @@ in the candidate freeze, which remains candidate. This validator defect was
 reproduced independently; the paper does not establish the implementation fix.
 Actual packet/content review, independent annotation, corpus/rubric approval,
 provider qualification and runtime authorization remain external dependencies.
+
+
+## 2026-12-09 — Interview-review lead and numerical implementation reference
+
+Search/read: 2026-12-09. Screened requirement defects and LLM-assisted
+requirements work, agent/process evaluation, provenance, empirical methods and
+product integration. Deduplicated by DOI/title against this matrix. Existing
+context-aware ambiguity and ReqTestAgent entries were recognized without
+duplicate incorporation. No hypothesis, estimator, threshold or confirmatory
+freeze changed.
+
+### Screened research lead — not incorporated as evaluated evidence
+
+| Reference / status | Question, data, method | Abstract-level result / access limits | Thesis / experiment / product / next action | Provisional credibility |
+| --- | --- | --- | --- | --- |
+| Tefur, Fotrousi, Ferrari, Spoletini and Maalej, [Debugging Requirements Interview Scripts: A Framework for Quality Assessment](https://doi.org/10.1109/RE68928.2026.00007), RE 2026 pp. 1–12, main Research Papers track; [official abstract](https://conf.researchr.org/details/RE-2026/RE-2026-Research-Papers/1/Debugging-Requirements-Interview-Scripts-A-Framework-for-Quality-Assessment), [university record](https://research.chalmers.se/publication/554131) | Interview-script quality: a coding scheme for smells/missing topics; compares LLM and human feedback with expert ground truth. Sample sizes and detailed design not available in the abstract. | Abstract reports broader, overinclusive LLM feedback and more context-sensitive human feedback. Full methods, numerical results and threats were not obtained; replication-package access attempt failed. This row is a lead, not full-paper incorporation. | Thesis: adjacent elicitation context, not observed condition-loss evidence. Experiment: no labels, rates or design change imported. Product: human review is a workflow hypothesis, not demonstrated ROI here. Next: obtain the paper and inspect sampling, agreement and evaluation leakage before incorporation. | 5/10 provisionally: recognized peer-reviewed track and primary abstract, but insufficient access to assess method or replication. |
+
+### Primary implementation documentation — separate from scientific evidence
+
+| Reference / status | Question, data, method | Contribution / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Python Software Foundation, [decimal — Decimal fixed-point and floating-point arithmetic](https://docs.python.org/3/library/decimal.html), official living documentation, read 2026-12-09; tutorial, construction, quantize and rounding-mode sections | Defines decimal representation and eight rounding modes; API documentation and examples, no empirical cohort. | String and float construction have different representation implications; rounding is an explicit context/policy choice. API semantics do not establish requirement intent or scientific effectiveness. | Thesis: no H1/H2 support. Experiment: specify representation, scale and rounding mode before qualifying numerical oracles. Product: expose policy assumptions; no semantic-approval claim. Action: retain as an implementation reference, not a benchmark or efficacy citation. | 9/10 for implementation semantics: authoritative, inspectable and executable; not peer-reviewed experimental evidence. |
+
+Review outcome: source intake is explicit about access depth. No private
+artifact text, experimental counts or unpublished results are included here.
+Independent annotation, oracle/content review, project holdout and authorized
+provider qualification remain separate dependencies.
