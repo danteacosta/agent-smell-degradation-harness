@@ -211,3 +211,30 @@ def test_blinded_scalar_validation_preserves_valid_visible_content(duplicate):
         validate(packet)
         assert json.dumps(packet, ensure_ascii=False, sort_keys=True) == before
         assert packet["duplicate_subset"] is duplicate
+
+
+@pytest.mark.parametrize('text_field', ['presented_text', 'requirement_text', 'prompt'])
+@pytest.mark.parametrize('value', [
+    {'variant': 'defective', 'oracle_label': 'lost'},
+    ['Reject expired requests.', {'model_id': 'hidden-provider'}],
+    42,
+    True,
+])
+def test_requirement_freeze_rejects_nontext_source_before_coercion(text_field, value):
+    record = {'item_id': 'item-1', text_field: value}
+    before = json.dumps(record, ensure_ascii=False, sort_keys=True)
+    with pytest.raises(ValueError, match='text scalar'):
+        freeze_blinded_tasks([record], fraction=1)
+    assert json.dumps(record, ensure_ascii=False, sort_keys=True) == before
+
+
+@pytest.mark.parametrize('text_field', ['presented_text', 'requirement_text', 'prompt'])
+def test_requirement_freeze_preserves_text_aliases_and_visible_content(text_field):
+    text = ' Preserve café names.\nReject expired requests. '
+    tasks, selection = freeze_blinded_tasks([
+        {'item_id': 'item-1', text_field: text, 'metadata': {'variant': 'defective'}}
+    ], fraction=1)
+    assert tasks[0]['presented_text'] == text
+    assert tasks[0]['duplicate_subset'] is True
+    assert selection['duplicate_item_ids'] == ['item-1']
+    assert set(tasks[0]) == {'item_id', 'presented_text', 'rubric_version', 'duplicate_subset'}

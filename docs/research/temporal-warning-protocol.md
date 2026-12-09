@@ -1585,3 +1585,37 @@ separately from semantic diagram alignment and acknowledge incomplete behavioral
 equivalence. Retain that distinction here: passing packet structure checks does
 not validate condition-preservation judgments, H2 or product effectiveness.
 The payload bug was directly reproduced, not inferred from this study.
+
+
+## Reject non-text requirement sources before packet rendering — 2026-12-09
+
+The requirement-task producer now checks the selected source value before any
+string conversion. A truthy mapping, list, number or boolean in
+`presented_text`, `requirement_text` or `prompt` raises `ValueError` rather than
+becoming annotator-visible text. Existing alias precedence and valid textual
+content remain unchanged. Structured generated outcome artifacts retain their
+separate serialization contract.
+
+The strict payload validator added earlier could not detect this case:
+`str(...)` had already flattened the source object into an allowed string.
+For example, a source mapping carrying condition or oracle metadata could be
+rendered into the requirement text despite an exact four-field payload.
+Twelve synthetic regressions reproduce acceptance by the old producer; all
+reject after the change. Three positive alias controls preserve original
+Unicode, multiline/surrounding whitespace, duplicate selection and field sets.
+All 195 affected annotation, IRR and candidate-freeze tests pass.
+
+This reduces one concrete source-coercion path; it does not prove semantic
+blinding. A metadata-bearing string is still text. Review actual content,
+identifiers, filenames and the delivery interface before distribution. The
+candidate freeze updates only this module's digest and remains `candidate`;
+no corpus freeze, independent human annotation, provider qualification or
+runtime authorization is implied. H1/H2, feature/label separation, primary task,
+metrics and project grouping are unchanged.
+
+### Human-facing warning usefulness remains a separate experiment
+
+[Broccia et al.](https://arxiv.org/abs/2608.21298) motivate evaluating assisted
+review separately from standalone detection. Their novice crossover study
+does not establish professional benefit or universal harm. Assistance/training
+rules and any human-facing product evaluation remain human decisions.

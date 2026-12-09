@@ -2117,3 +2117,32 @@ Review outcome: source intake is explicit about access depth. No private
 artifact text, experimental counts or unpublished results are included here.
 Independent annotation, oracle/content review, project holdout and authorized
 provider qualification remain separate dependencies.
+
+
+## 2026-12-09 — Source-text coercion and human-review workflow limits
+
+Additional search/read: 2026-12-09. Screened requirement inspection,
+agent/process evaluation, provenance, grouped empirical evaluation and
+observability/product integration. Deduplicated by title and identifier.
+Read the following new primary manuscript through design, measurement,
+analysis, results and threats. Publication status remains preprint; no verified
+peer-reviewed version was located.
+
+| Reference / status | Question, data, method | Result / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Broccia et al., [Human-AI Collaboration in Requirements Engineering: Evidence of the Negative Effect of LLMs on Requirements Inspection](https://arxiv.org/abs/2608.21298), arXiv:2608.21298v1, 2026; preprint | Assisted inspection: 34 students, two game specifications (40/39 requirements), crossover, Bayesian regressions; smell detection and conditional severity classification. | Lower assisted detection scores and order/learning effects; marginal intervals overlap. Student sample, simplified texts, varying ChatGPT access, author-consensus reference without IRR, self-timing and model assumptions limit inference. | Thesis: static inspection differs from condition loss. Experiment: no imported labels or estimator changes. Product: assisted review usefulness needs a separate evaluation; standalone accuracy is insufficient. Action: protocol workflow boundary, no universal harm or benefit claim. | 6/10: inspectable methods and linked package; preprint, restricted sample and no independent rerun. |
+
+Independent implementation follow-through: requirement-task source extraction
+previously stringified a selected mapping/list/numeric/boolean value before
+the strict payload checker saw it. That could flatten nested experiment
+metadata into visible text. The producer now rejects the selected non-string
+value rather than coercing it. Twelve new regression cases are accepted by the
+old code and rejected after the fix, across all three existing text aliases;
+three positive controls preserve Unicode, multiline content and selection
+identity. All 195 affected annotation, IRR and candidate-freeze tests pass.
+
+Only the annotation protocol digest changes in the candidate freeze, which
+remains candidate. This directly reproduced defect is not a finding of the
+paper. Already textual metadata, final presentation and human independence
+still require content review. No provider run, label, metric, primary task or
+H1/H2 claim changed.

@@ -42,12 +42,14 @@ class BlindedAnnotationTask:
         rubric_version: str = "rubric-v3",
     ) -> "BlindedAnnotationTask":
         item_id = str(record.get("episode_id") or record.get("item_id") or "")
-        text = str(
+        text = (
             record.get("presented_text")
             or record.get("requirement_text")
             or record.get("prompt")
             or ""
         )
+        if not isinstance(text, str):
+            raise ValueError("blinded task requires presented text as a text scalar")
         return cls(item_id=item_id, presented_text=text, rubric_version=rubric_version,
                    duplicate_subset=duplicate_subset)
 
