@@ -51,3 +51,10 @@ def test_register_arxiv_ids_are_present_in_matrix() -> None:
     matrix = MATRIX.read_text(encoding="utf-8")
     for aid in set(re.findall(r"\b2\d{3}\.\d{4,5}\b", REG.read_text(encoding="utf-8"))):
         assert aid in matrix, aid
+
+
+def test_register_records_timeline_concern_with_unverified_dates() -> None:
+    text = REG.read_text(encoding="utf-8")
+    assert "2027-01-08" in text and "2027-01-11" in text
+    assert "not** confirmed against the official call" in text
+    assert any(r[0] == "12" for r in _rows())
