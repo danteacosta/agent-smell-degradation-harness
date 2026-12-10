@@ -2177,3 +2177,14 @@ The paper does not establish this independently reproduced engineering defect.
 The fresh readiness audit remains no_go: 12 blockers, zero reviewed intents and
 zero qualified providers. Human reviews, corpus/rubric/split decisions and
 authorized runtime qualification remain external dependencies.
+
+
+### Adjacent requirements-generation study — context, no design change
+
+Also read on 2026-12-10: the author-uploaded article's method, football-app
+design, task-specific evaluation, results, discussion and limitations. This
+source is contextual; it does not establish the export fix or change the study.
+
+| Reference / status | Question, data, method | Result / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Stein, Mirzai, Axmann and Vietor, [Integrating the capabilities offered by large language models into the requirements engineering process](https://doi.org/10.1016/j.dte.2026.100098), Digital Engineering 10:100098 (2026), published journal article; [author-uploaded text read](https://www.researchgate.net/publication/403108626_Integrating_the_capabilities_offered_by_large_language_models_into_the_requirements_engineering_process) | Five-phase evaluation method; one fictional football app, 35 requirements, five models; extraction, user stories/acceptance criteria and block diagrams; author-defined references and INVEST ratings. | Task-dependent scores favor richer prompts in some tasks. Single constructed case, author-only evaluation, no external agreement and limited stochastic/configuration reporting restrict transfer. | Thesis: adjacent generation context, not T1–T3 detection. Experiment: retain independent outcome review; no rate, label or prompt imported. Product: structured comparison is not validated customer utility. Action: context-only record; no design change. | 6/10: published, inspectable task design and candid limits; narrow proof of concept without independent validation here. |
