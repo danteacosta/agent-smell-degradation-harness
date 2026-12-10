@@ -1619,3 +1619,41 @@ metrics and project grouping are unchanged.
 review separately from standalone detection. Their novice crossover study
 does not establish professional benefit or universal harm. Assistance/training
 rules and any human-facing product evaluation remain human decisions.
+
+
+## Preserve private annotation source and selection evidence — 2026-12-10
+
+The CLI `scripts/prepare_blinded_annotation.py` now refuses existing output
+destinations and requires distinct resolved task/selection paths before it
+creates either output. This also prevents an output from replacing the existing
+input. Existing files, directories and symbolic links, including dangling links,
+are rejected; repeated exports require fresh destination names. Output creation
+uses mode `x`, so a destination appearing after preflight is not overwritten.
+
+Previously `write_text` replaced prior task/selection evidence and could replace
+the source episode file. Equal output paths produced a prepared status even
+though the selection manifest replaced the task rows. Fifteen new cases expose
+these failures: thirteen returned prepared; two directory cases already failed,
+but with uncontrolled I/O errors. Four positive controls preserve both
+requirement/primary-outcome contracts over JSON/JSONL inputs, Unicode, selection
+hashes and source bytes. All 214 affected annotation, IRR and freeze tests pass.
+
+This is overwrite protection, not an atomic two-file transaction. A late I/O
+failure can leave incomplete newly created outputs; the command exits 1 without
+a prepared receipt. Retain those files for inspection and select new output
+paths rather than assuming a complete handoff. The script does not delete
+partial or previous evidence. Existing private-path enforcement remains.
+
+The current freeze inventory does not include this CLI; its manifest and
+candidate status are unchanged. This change creates no labels, human approvals,
+qualification receipts or provider calls. The fresh engineering readiness audit
+still reports no_go: 12 blockers, zero reviewed intents, zero qualified providers.
+H1/H2, the acceptance-criteria primary task, project grouping and feature/label
+boundaries remain unchanged.
+
+### Test-code smells are not temporal condition-loss labels
+
+[Ouédraogo et al.](https://doi.org/10.1145/3838597) study cross-sectional Java
+test-smell profiles, not temporal propagation. Keep these maintainability
+signals separate from independent condition-loss labels; no detector rate,
+zero-support convention or taxonomy is adopted here.

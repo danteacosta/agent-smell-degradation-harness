@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -2146,3 +2146,34 @@ remains candidate. This directly reproduced defect is not a finding of the
 paper. Already textual metadata, final presentation and human independence
 still require content review. No provider run, label, metric, primary task or
 H1/H2 claim changed.
+
+
+## 2026-12-10 — Preserve private annotation exports and distinguish test-smell evidence
+
+Search/read: 2026-12-10. Screened requirements quality/acceptance generation,
+software-agent/process evaluation, provenance, empirical methods and product
+integration. Existing elicitation and acceptance-criteria sources were
+deduplicated by DOI/title. Read the new author manuscript's abstract, datasets,
+detector/manual-validation method, results and threats; inspected Table 12
+visually. Checked publication metadata separately. No external data imported.
+
+| Reference / status | Question, data, method | Result / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Ouédraogo et al., [On the Diffusion of Test Smells in LLM-Generated Unit Tests](https://doi.org/10.1145/3838597), TOSEM 2026 per [university publication record](https://orbilu.uni.lu/handle/10993/69135); [author v3 read](https://arxiv.org/abs/2410.10628v3), not publisher text | Java test-smell profiles: 20,505 class suites, 972 method cases, human/EvoSuite comparators; two detectors and manual validation. | Detector-dependent findings; similarity does not prove memorization. Java-only, reused configurations and targeted validation limit transfer. Abstract/body manual totals differ; Table 12 zero-support scores need clarification. | Thesis: maintainability smells differ from condition loss. Experiment: no labels/rates imported. Product: triage is not approval. Action: protocol boundary; clarify reporting before reuse. | 7/10: reviewed venue, broad benchmarks and inspectable methods; reporting tensions and no independent rerun. |
+
+Independent engineering follow-through: the private annotation preparation CLI
+now checks distinct output paths and existing destinations before export, then
+uses exclusive creation for both files. It previously overwrote existing tasks,
+selection evidence or its own input and allowed both outputs to share one path.
+Fifteen new regression cases fail against that implementation; thirteen finish
+with a misleading prepared status, while two directory cases raise uncontrolled
+I/O errors. Four fresh-export controls pass before and after. All 214 affected
+pytest cases pass after the fix, including the unchanged candidate freeze.
+
+The script is not among the current freeze inventory, which remains unchanged
+and candidate. A late I/O failure may leave incomplete newly created outputs;
+no prepared status is emitted and no prior file is repaired or deleted.
+The paper does not establish this independently reproduced engineering defect.
+The fresh readiness audit remains no_go: 12 blockers, zero reviewed intents and
+zero qualified providers. Human reviews, corpus/rubric/split decisions and
+authorized runtime qualification remain external dependencies.
