@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1902,3 +1902,13 @@ Search and reading date: 2026-12-09. This run resolved the pending 2026-12-08 ca
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material. The source's obligations are not user-specified testable conditions, so it contradicts no current decision.
 
 **Offline action (test, not a literature claim).** `test_resolved_pending_candidates_are_scored_and_scored_ones_are_marked_resolved` requires that an arXiv ID listed in a "not scored" log bullet is either still unscored or the bullet says "Resolved", so a stale pending list cannot contradict the scored table.
+
+## 2026-12-10 search log (no new scored source) and a timeline check
+
+Search date: 2026-12-10. Two standard web searches (omission of requirements in LLM code generation and acceptance criteria; agent-trajectory early warning and requirement/policy violation) and two arXiv abstract-page fetches. Deduplicated by arXiv ID: 2608.01000, 2609.03230, 2607.18886, 2602.02896, 2605.06455, 2605.27690 and 2605.08715 are already in this matrix and were not re-scored; the two re-fetched abstracts (2608.01000, 2609.03230) added no information beyond the existing entries. No new candidate was opened.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) is unchanged. New files dated 2026-12-09 exist (editorial PDF/PPTX versions of the thesis presentation and two skill-experiment decks); they are read-only for this connector and were not compared against the proposal today.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material. Timeline concern recorded as row 12 of the pending-decisions register: ISSTA 2027 dates (2027-01-08 abstract, 2027-01-11 paper; aggregator-sourced, unconfirmed against the official call) are about four weeks away while the pre-pilot readiness gate still returns no_go with 23 blockers. Human decision required.
+
+**Offline action (test, not a literature claim).** `test_register_records_timeline_concern_with_unverified_dates` requires the register to keep the ISSTA dates, the "not confirmed against the official call" caveat and a row 12 decision.

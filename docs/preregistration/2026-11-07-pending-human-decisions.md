@@ -22,6 +22,7 @@ Recommendations are the maintainer-assistant's reading, not decisions.
 | 9 | Report omission-type and over-specification-type tester failures separately | 2026-11-07 (Chen et al.) | Add to analysis plan | Pool | A; already implied by per-constraint_id reporting | Pooled error rate hides the mechanism | Dante |
 | 10 | Second human coder for audit #185; reviewers for the 20% panel audit | Proposal section 13 and section 9 | Name persons and dates | Keep conditional claims | Blocking for any QP4 mechanism claim | QP4 mechanism claims stay conditional | Dante + advisor |
 | 11 | Freeze candidate corpus, bind content and provenance hashes, obtain independent blinded reviews | Proposal section 12 | Start now | Wait for ISSTA 2027 timeline check (abstract 2027-01-08) | Start now: this is the critical path | Confirmatory collection cannot start | Dante |
+| 12 | Go/no-go on the ISSTA 2027 target given the confirmatory-collection state | 2026-12-10 (timeline check) | Keep ISSTA 2027 (abstract 2027-01-08, paper 2027-01-11) and submit a pre-registered protocol plus exploratory evidence only | Move the main-paper target to a later venue named in proposal section 13 (ICSE 2028 / ASE 2027) and use the window for corpus freeze and qualification | B unless decisions 10-11 close within days: `make prepilot-readiness` still returns no_go with 23 blockers and no corpus, labels, second provider or blinded reviews exist, so no confirmatory H1/H2 result can exist by 2027-01-11 | Submitting a paper whose confirmatory claims rest on exploratory data would breach the exploratory/confirmatory separation | Dante + advisor |
 
 ## Dependency order
 
@@ -33,3 +34,7 @@ Decisions 4 and 7 should wait for the frozen corpus so they are not tuned on out
 
 `tests/test_decision_register.py` checks that every row has a decider and a recommendation and that the file states
 that nothing is adopted. It does not check the scientific content.
+
+## Timeline check (2026-12-10)
+
+Deadlines 2027-01-08 (mandatory abstract) and 2027-01-11 (full paper) for ISSTA 2027 come from the proposal (section 13) and from two third-party deadline aggregators; they were **not** confirmed against the official call for papers and must be checked there. The readiness gate (`python -m eval.prepilot_readiness --allow-blocked`) reported 23 blockers on 2026-12-10, including unqualified second provider configuration, unfrozen annotation rubric, no trained annotators, no approved budget and no approved go/no-go gates. This note records a feasibility concern only; it changes no hypothesis, estimand or frozen material, and the venue decision is human (row 12).
