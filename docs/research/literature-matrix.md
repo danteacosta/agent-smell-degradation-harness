@@ -2188,3 +2188,36 @@ source is contextual; it does not establish the export fix or change the study.
 | Reference / status | Question, data, method | Result / limits | Thesis / experiment / product / action | Credibility |
 | --- | --- | --- | --- | --- |
 | Stein, Mirzai, Axmann and Vietor, [Integrating the capabilities offered by large language models into the requirements engineering process](https://doi.org/10.1016/j.dte.2026.100098), Digital Engineering 10:100098 (2026), published journal article; [author-uploaded text read](https://www.researchgate.net/publication/403108626_Integrating_the_capabilities_offered_by_large_language_models_into_the_requirements_engineering_process) | Five-phase evaluation method; one fictional football app, 35 requirements, five models; extraction, user stories/acceptance criteria and block diagrams; author-defined references and INVEST ratings. | Task-dependent scores favor richer prompts in some tasks. Single constructed case, author-only evaluation, no external agreement and limited stochastic/configuration reporting restrict transfer. | Thesis: adjacent generation context, not T1–T3 detection. Experiment: retain independent outcome review; no rate, label or prompt imported. Product: structured comparison is not validated customer utility. Action: context-only record; no design change. | 6/10: published, inspectable task design and candid limits; narrow proof of concept without independent validation here. |
+
+
+## 2026-12-11 review — source integrity before annotation freezing
+
+Search date: 2026-12-11. Screened requirements defects and LLM-assisted
+acceptance generation, agent process evaluation/provenance, annotation and
+grouped inference, and observability/product alternatives. Deduplicated the
+following primary-task antecedent by DOI and title against this matrix.
+Read the proceedings PDF's abstract, method, data, evaluation, results and threats.
+
+| Reference / status | Question, data, method | Result / limits | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Wang et al., [Multi-Modal Requirements Data-Based Acceptance Criteria Generation Using LLMs](https://doi.org/10.1109/ASE63991.2025.00275), ASE 2025, peer-reviewed proceedings; [PDF read](https://tsingpig.github.io/files/ASE%202025%20papers/ASE%202025/pdfs/ASE2025-5DQL9ko9OwpjaORDC0qal7/573300d333/573300d333.pdf) | Acceptance generation with textual/visual retrieval and reward refinement; UniLearn: 42 development and 32 evaluation stories; three experts assessed 81 criteria from 17 evaluation stories. | Reports retrieval/refinement benefits, but residual coverage gaps. One proprietary system; partial data release; LLM judges; consensus feedback is not independent annotation agreement. Avoid transferring aggregate gains. | Thesis: direct generation antecedent, not temporal detection. Experiment: retain atomic outcome coverage and independent blinded labels. Product: context recovery/triage hypothesis, not validated ROI. Action: clarify generation mitigation versus early-warning evaluation; no new baseline adopted. | 7/10: reviewed, inspectable method/ablations and released artifacts; restricted data and narrow external validity constrain replication. |
+
+### Blocker reduced: ambiguous serialized label-plane source
+
+Before this review, the annotation preparation CLI accepted duplicate JSON
+object members with last-value-wins semantics. This could discard a reference
+condition, episode identity or generated artifact before packet validation.
+The input loader now rejects repeated members in JSON and JSONL, including
+nested objects, identical repeated values and escape-equivalent names.
+It exits before task/selection creation and preserves source bytes.
+
+Thirteen rejection regressions failed on the previous loader and pass after the
+change. Two positive controls preserve nested distinct keys, repeated array
+values and Unicode; the affected annotation/IRR/freeze suite passes 229 tests.
+This defect was independently reproduced; the paper does not establish it.
+Already-decoded mappings cannot reveal previously discarded members. This
+guard does not establish semantic correctness or eliminate other leakage.
+The CLI is outside the current freeze inventory, which remains unchanged.
+No labels, approvals, qualified providers or confirmatory episodes were created.
+Human corpus/reference review, frozen design decisions and authorized provider
+qualification remain dependencies.

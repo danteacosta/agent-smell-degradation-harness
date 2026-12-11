@@ -1657,3 +1657,29 @@ boundaries remain unchanged.
 test-smell profiles, not temporal propagation. Keep these maintainability
 signals separate from independent condition-loss labels; no detector rate,
 zero-support convention or taxonomy is adopted here.
+
+
+## 2026-12-11 — reject ambiguous annotation source JSON
+
+The private annotation preparation CLI rejects duplicate JSON object members
+before freezing tasks. Apply the same rule to every JSONL row, the JSON envelope
+and all nested objects. Repeated identical values and escape-equivalent member
+names are also ambiguous and rejected. Distinct objects may reuse member names;
+array values are not deduplicated. Source bytes remain unchanged and failures
+produce no prepared receipt or new task/selection outputs.
+
+This prevents silent replacement of reference constraints, identities or
+generated artifacts during parsing. It cannot recover ambiguity already lost
+in a decoded mapping and is not a semantic-label or leakage certificate.
+Thirteen negative regressions reproduced the old behavior; two positive
+controls and the existing affected suite pass (229 tests total).
+The current freeze inventory excludes this CLI; no freeze manifest or scientific
+eligibility changed. Human reference review and runtime authorization remain gates.
+
+### Generation mitigation is distinct from temporal detection
+
+[Wang et al., ASE 2025](https://doi.org/10.1109/ASE63991.2025.00275)
+evaluate multimodal acceptance generation. Their atomic coverage evaluation is
+relevant; retrieval/refinement benefits do not establish T1–T3 warning validity.
+Keep mitigation evaluation separate from H1/H2; adopt no additional baseline
+without an explicit design decision.

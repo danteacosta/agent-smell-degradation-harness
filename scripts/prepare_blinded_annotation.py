@@ -18,12 +18,24 @@ from label_plane.annotation_protocol import (  # noqa: E402
 )
 
 
+def _unique_json_object(pairs: list[tuple[str, object]]) -> dict:
+    value = {}
+    for key, member in pairs:
+        if key in value:
+            raise ValueError(f"duplicate JSON object member: {key}")
+        value[key] = member
+    return value
+
+
 def _load_records(path: Path) -> list[dict]:
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".jsonl":
-        values = [json.loads(line) for line in text.splitlines() if line.strip()]
+        values = [
+            json.loads(line, object_pairs_hook=_unique_json_object)
+            for line in text.splitlines() if line.strip()
+        ]
     else:
-        payload = json.loads(text)
+        payload = json.loads(text, object_pairs_hook=_unique_json_object)
         values = payload if isinstance(payload, list) else payload.get("records", [])
     if not isinstance(values, list) or not all(isinstance(value, dict) for value in values):
         raise ValueError("annotation input must be a JSON array or JSONL objects")

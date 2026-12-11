@@ -1,4 +1,4 @@
-"""Private annotation export must not replace evidence or its source input."""
+"""Private annotation export must preserve unambiguous source evidence."""
 from __future__ import annotations
 
 import json
@@ -8,6 +8,51 @@ import sys
 import pytest
 
 from scripts import prepare_blinded_annotation as prepare
+
+
+@pytest.mark.parametrize('format', ['json', 'jsonl'])
+@pytest.mark.parametrize('members', [
+    '"reference_constraints":["expiry", "role"],"reference_constraints":["role"]',
+    '"episode_id":"first","episode_id":"second"',
+    '"episode_id":"same","episode_id":"same"',
+    '"generated_acceptance_criteria":"expiry","generated_acceptance_criteria":"role"',
+    '"artifact":{"condition":"expiry","condition":"role"}',
+    r'"reference_constraints":["expiry"],"reference_\u0063onstraints":["role"]',
+])
+def test_duplicate_source_members_fail_before_export(
+    format, members, tmp_path, monkeypatch, capsys,
+):
+    record = '{' + members + '}'
+    source = tmp_path / ('episodes.' + format)
+    source.write_text('[' + record + ']' if format == 'json' else record + '\n', encoding='utf-8')
+    original = source.read_bytes()
+    with pytest.raises(ValueError, match='duplicate JSON object member'):
+        prepare._load_records(source)
+    tasks, manifest = tmp_path/'tasks.jsonl', tmp_path/'selection.json'
+    with pytest.raises(SystemExit) as error:
+        invoke(monkeypatch, source, tasks, manifest)
+    assert error.value.code == 1
+    assert 'prepared' not in capsys.readouterr().out
+    assert not tasks.exists() and not manifest.exists()
+    assert source.read_bytes() == original
+
+
+def test_duplicate_envelope_records_are_rejected(tmp_path):
+    source = tmp_path/'episodes.json'
+    source.write_text('{"records":[{"episode_id":"first"}],"records":[]}', encoding='utf-8')
+    with pytest.raises(ValueError, match='duplicate JSON object member: records'):
+        prepare._load_records(source)
+
+
+@pytest.mark.parametrize('format', ['json', 'jsonl'])
+def test_distinct_nested_members_and_repeated_array_values_remain_valid(format, tmp_path):
+    records = [{'episode_id': 'café', 'artifact': {'left': {'id': 'same'},
+                'right': {'id': 'same'}}, 'reference_constraints': ['expiry', 'expiry']}]
+    source = tmp_path/('episodes.' + format)
+    source.write_text(json.dumps(records if format == 'json' else records[0], ensure_ascii=False), encoding='utf-8')
+    original = source.read_bytes()
+    assert prepare._load_records(source) == records
+    assert source.read_bytes() == original
 
 
 @pytest.fixture
