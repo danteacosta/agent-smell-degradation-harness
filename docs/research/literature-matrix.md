@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1912,3 +1912,13 @@ Drive check: "Proposta de Mestrado" (modified 2026-10-28) is unchanged. New file
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material. Timeline concern recorded as row 12 of the pending-decisions register: ISSTA 2027 dates (2027-01-08 abstract, 2027-01-11 paper; aggregator-sourced, unconfirmed against the official call) are about four weeks away while the pre-pilot readiness gate still returns no_go with 23 blockers. Human decision required.
 
 **Offline action (test, not a literature claim).** `test_register_records_timeline_concern_with_unverified_dates` requires the register to keep the ISSTA dates, the "not confirmed against the official call" caveat and a row 12 decision.
+
+## 2026-12-11 search log (no new scored source) and ISSTA date confirmation
+
+Search date: 2026-12-11. Two standard web searches (requirement smells and LLM code generation; agent-trajectory provenance and early detection), two arXiv fetches and one conference-site fetch. Deduplicated: arXiv 2609.29208 (Villamizar et al., PROFES 2026; already scored), 2501.04810, 2611.07772, 2606.25550 and 2604.11641 are already in this matrix and were re-read only for confirmation, with no change to their rows. TrajMark (2609.10416), ActHook (2602.18700), TRACE (2607.08400) and 2606.16988 concern trajectory ownership/watermarking or agent fingerprinting, not requirement-condition loss; seen only in result lists, not opened, not scored.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) is unchanged; no thesis file other than the read-only 2026-12-09 editorial exports changed since the last review.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material. The ISSTA 2027 timeline concern (decision 12) now rests on the official conference site, which lists the mandatory abstract on 2027-01-08 and the full paper on 2027-01-11; the concern itself is unchanged (readiness gate still no_go with 23 blockers). The track's call-for-papers text was not read, so page limits and artifact policy remain unchecked. Human decision still required.
+
+**Offline action (test, not a literature claim).** `test_register_records_timeline_concern_with_confirmed_dates` replaces the earlier "unverified dates" assertion: the register must state the dates are confirmed on the conference site and that the call-for-papers page was not retrievable.
