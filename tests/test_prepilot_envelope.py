@@ -67,3 +67,29 @@ def test_cli_does_not_modify_plan_and_reports_errors(tmp_path, capsys):
     assert CANDIDATE.read_bytes() == before
     a.write_text("{}")
     assert main(["--plan", str(CANDIDATE), "--assumptions", str(a)]) == 2
+
+
+@pytest.mark.parametrize("key", sorted(ASSUMPTIONS))
+@pytest.mark.parametrize("bad_value", [float("nan"), float("inf")])
+def test_non_finite_assumptions_are_rejected(key, bad_value):
+    plan = load_launch_plan(CANDIDATE)
+    with pytest.raises(ValueError):
+        compute_envelope(plan, {**ASSUMPTIONS, key: bad_value})
+
+
+def test_malformed_plan_design_fields_are_rejected():
+    import copy
+
+    base = load_launch_plan(CANDIDATE)
+    cases = [
+        ("design", "episode_count", True),
+        ("annotation", "duplicate_subset_fraction", float("nan")),
+        ("annotation", "duplicate_subset_fraction", 1.5),
+        ("budget", "contingency_fraction", float("inf")),
+        ("budget", "contingency_fraction", -0.1),
+    ]
+    for section, field, value in cases:
+        plan = copy.deepcopy(base)
+        plan[section][field] = value
+        with pytest.raises(ValueError):
+            compute_envelope(plan, ASSUMPTIONS)

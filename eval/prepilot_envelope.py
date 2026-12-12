@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,8 @@ def _positive(assumptions: dict[str, Any], key: str, *, allow_zero: bool = False
     value = assumptions[key]
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"assumption {key} must be a number")
+    if not math.isfinite(value):
+        raise ValueError(f"assumption {key} must be finite")
     if value < 0 or (value == 0 and not allow_zero):
         raise ValueError(f"assumption {key} must be positive")
     return float(value)
@@ -43,8 +46,11 @@ def compute_envelope(plan: dict[str, Any], assumptions: dict[str, Any]) -> dict[
     dup = plan["annotation"]["duplicate_subset_fraction"]
     configs = len(plan["provider_configurations"])
     contingency = plan["budget"]["contingency_fraction"]
-    if not isinstance(episodes, int) or episodes <= 0:
+    if isinstance(episodes, bool) or not isinstance(episodes, int) or episodes <= 0:
         raise ValueError("design.episode_count must be a positive integer")
+    for name, value, upper in (("annotation.duplicate_subset_fraction", dup, 1.0), ("budget.contingency_fraction", contingency, None)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0 or (upper is not None and value > upper):
+            raise ValueError(f"{name} must be a finite non-negative number" + (" at most 1" if upper else ""))
 
     minutes = _positive(assumptions, "annotation_minutes_per_episode")
     adj_fraction = _positive(assumptions, "adjudication_fraction", allow_zero=True)
