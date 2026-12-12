@@ -1,7 +1,4 @@
 {
-  "schema_version": "confirmatory-freeze/v1",
-  "status": "candidate",
-  "hash_algorithm": "sha256",
   "files": {
     "agents/checkpoints.py": "dcbabd92b895156bf9866c10635428a231d999c8c2cdc46371f8f88f35df7fa4",
     "agents/live.py": "a9589741d313833a4fee4b296ab041c721a67e2acda159584abe425051e4f0f1",
@@ -11,7 +8,7 @@
     "data/confirmatory/precision-plan.candidate.json": "1ec4902d417940e3dd54f0411187edd8d5a2ca508812b554b06d5adcaf9e2bc2",
     "data/confirmatory/precision-sensitivity.candidate.json": "7063501cbb8bffb72886adbde2b89da17758b5b9427f8a0f50d2ebbed145601d",
     "docs/thesis-product-boundary.md": "5f15ef9a25ddbfb38c2e9216b89536b00e60ddce75741e557412251b976f9946",
-    "eval/confirmatory_report.py": "f5e1eed9733f810392374b357582e5f2021abd4c6b987babed97eeebae82ba76",
+    "eval/confirmatory_report.py": "12046a4f7019de25a216a0b69031cdcd6679cc959c16b43d351a471c40223634",
     "eval/experiment.py": "7f08be7666b9621f7771d6837c66cf740ec587eb7d684fe34d4fe8432182b01a",
     "eval/feature_manifest.py": "179302f7eb1745f5065d64a92cc367b8b8911fa08d80e0437df2434bb18767cb",
     "eval/h2_detection.py": "da3dbe0aecd7957ef1e36dabc2dcb1872e6a713fe1f8625891c44ed8183ca543",
@@ -19,10 +16,13 @@
     "eval/sample_gate.py": "d81b27c7acd59a9ad8a1b6410fc645aebdf10f7204c7bae9a756c1848dd315ec",
     "eval/splits.py": "814210b0d9e93aa86c3c2829ec07cb724fd67c2a00f745af6a3e64771b155567",
     "feature_plane/deployable.py": "bd43b233acc233579b3390bcc7e4dbe3eadfd698f9dd3a5735b07e2a31ab6412",
-    "label_plane/annotation_protocol.py": "b0610722c9e2588a51916e931c37efabc9a92a1cdb497da71caf37eae8bbacc0",
+    "label_plane/annotation_protocol.py": "161b21c3da917b90bd3ef7891343fe88c678a913b712d2cd6d7eba2337201fff",
     "label_plane/human_annotation/__init__.py": "b048886be6c9569885b79309b376f9d17370f5839ba21d720cf28a0d6cfcbca6",
-    "protocol/irr.py": "7d77dda680ff36f1b63058797249944ac864bb25f64c5aeb162b88aca9bfd747",
+    "protocol/irr.py": "a3ce5a90aa52994684795856da93cb50028571b38e4f29377746455ac4c8fa96",
     "protocol/power.py": "1294a4eb2b5bc294e6bd2b7e0ebbab67ac05eb3067eefd941c8d3a54996db624",
     "tasks/annotation_rubric.json": "d9159fc6b5023496cef05e16ce5a73b4f7a2d4901eb0747c41a1bbb3c60b7171"
-  }
+  },
+  "hash_algorithm": "sha256",
+  "schema_version": "confirmatory-freeze/v1",
+  "status": "candidate"
 }

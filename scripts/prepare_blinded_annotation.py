@@ -18,12 +18,24 @@ from label_plane.annotation_protocol import (  # noqa: E402
 )
 
 
+def _unique_json_object(pairs: list[tuple[str, object]]) -> dict:
+    value = {}
+    for key, member in pairs:
+        if key in value:
+            raise ValueError(f"duplicate JSON object member: {key}")
+        value[key] = member
+    return value
+
+
 def _load_records(path: Path) -> list[dict]:
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".jsonl":
-        values = [json.loads(line) for line in text.splitlines() if line.strip()]
+        values = [
+            json.loads(line, object_pairs_hook=_unique_json_object)
+            for line in text.splitlines() if line.strip()
+        ]
     else:
-        payload = json.loads(text)
+        payload = json.loads(text, object_pairs_hook=_unique_json_object)
         values = payload if isinstance(payload, list) else payload.get("records", [])
     if not isinstance(values, list) or not all(isinstance(value, dict) for value in values):
         raise ValueError("annotation input must be a JSON array or JSONL objects")
@@ -56,9 +68,14 @@ def main() -> int:
     parser.add_argument("--fraction", type=float, default=0.20)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
-    for path in (args.input, args.tasks, args.manifest):
-        _assert_private(path)
     try:
+        for path in (args.input, args.tasks, args.manifest):
+            _assert_private(path)
+        if args.tasks.resolve() == args.manifest.resolve():
+            raise ValueError("task and selection outputs must have distinct paths")
+        for path in (args.tasks, args.manifest):
+            if path.exists() or path.is_symlink():
+                raise ValueError("annotation output already exists; choose a new path")
         rubric = load_annotation_rubric(args.rubric)
         freezer = (
             freeze_blinded_outcome_tasks
@@ -71,21 +88,22 @@ def main() -> int:
             seed=args.seed,
             rubric_version=str(rubric["rubric_version"]),
         )
+        args.tasks.parent.mkdir(parents=True, exist_ok=True)
+        args.manifest.parent.mkdir(parents=True, exist_ok=True)
+        with args.tasks.open("x", encoding="utf-8") as task_output, args.manifest.open(
+            "x", encoding="utf-8"
+        ) as manifest_output:
+            task_output.write(
+                "".join(
+                    json.dumps(task, ensure_ascii=False, sort_keys=True) + "\n"
+                    for task in tasks
+                )
+            )
+            manifest_output.write(
+                json.dumps(selection, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+            )
     except (OSError, ValueError, json.JSONDecodeError) as error:
         parser.exit(1, f"error: {error}\n")
-    args.tasks.parent.mkdir(parents=True, exist_ok=True)
-    args.tasks.write_text(
-        "".join(
-            json.dumps(task, ensure_ascii=False, sort_keys=True) + "\n"
-            for task in tasks
-        ),
-        encoding="utf-8",
-    )
-    args.manifest.parent.mkdir(parents=True, exist_ok=True)
-    args.manifest.write_text(
-        json.dumps(selection, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
     print(
         json.dumps(
             {

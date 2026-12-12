@@ -42,12 +42,14 @@ class BlindedAnnotationTask:
         rubric_version: str = "rubric-v3",
     ) -> "BlindedAnnotationTask":
         item_id = str(record.get("episode_id") or record.get("item_id") or "")
-        text = str(
+        text = (
             record.get("presented_text")
             or record.get("requirement_text")
             or record.get("prompt")
             or ""
         )
+        if not isinstance(text, str):
+            raise ValueError("blinded task requires presented text as a text scalar")
         return cls(item_id=item_id, presented_text=text, rubric_version=rubric_version,
                    duplicate_subset=duplicate_subset)
 
@@ -74,10 +76,12 @@ class BlindedOutcomeTask:
     duplicate_subset: bool = False
 
     def __post_init__(self) -> None:
-        if not self.item_id or not self.generated_acceptance_criteria.strip():
+        if (not self.item_id or not isinstance(self.generated_acceptance_criteria, str)
+                or not self.generated_acceptance_criteria.strip()):
             raise ValueError("outcome task requires item_id and generated artifact")
         if not self.reference_constraints or any(
-            not str(value).strip() for value in self.reference_constraints
+            not isinstance(value, str) or not value.strip()
+            for value in self.reference_constraints
         ):
             raise ValueError("outcome task requires non-empty reference constraints")
         if not self.rubric_version:
@@ -97,6 +101,8 @@ class BlindedOutcomeTask:
             artifact = record.get("artifact")
         if isinstance(artifact, Mapping) or isinstance(artifact, (list, tuple)):
             artifact = json.dumps(artifact, ensure_ascii=False, indent=2, sort_keys=True)
+        if not isinstance(artifact, str):
+            raise ValueError("outcome task requires generated artifact as text or a structured container")
         references = record.get("reference_constraints")
         if references is None:
             references = record.get("independent_reference_constraints")
@@ -106,8 +112,8 @@ class BlindedOutcomeTask:
             references = []
         return cls(
             item_id=item_id,
-            generated_acceptance_criteria=str(artifact or ""),
-            reference_constraints=tuple(str(value) for value in references),
+            generated_acceptance_criteria=artifact,
+            reference_constraints=tuple(references),
             rubric_version=rubric_version,
             duplicate_subset=duplicate_subset,
         )
@@ -139,13 +145,10 @@ def validate_blinded_outcome_payload(payload: Mapping[str, Any]) -> None:
     }
     if set(payload) != required:
         raise ValueError("blinded outcome payload has an invalid field set")
-    if not str(payload["item_id"]).strip() or not str(
-        payload["generated_acceptance_criteria"]
-    ).strip():
-        raise ValueError("blinded outcome payload requires visible item and artifact")
+    _validate_blinded_scalar_fields(payload, "generated_acceptance_criteria")
     references = payload["reference_constraints"]
     if not isinstance(references, list) or not references or any(
-        not str(value).strip() for value in references
+        not isinstance(value, str) or not value.strip() for value in references
     ):
         raise ValueError("blinded outcome payload requires reference constraints")
 
@@ -208,6 +211,17 @@ def validate_blinded_payload(payload: Mapping[str, Any]) -> None:
     for required in ("item_id", "presented_text", "rubric_version", "duplicate_subset"):
         if required not in payload:
             raise ValueError(f"blinded payload missing {required}")
+    if set(payload) != {"item_id", "presented_text", "rubric_version", "duplicate_subset"}:
+        raise ValueError("blinded payload has an invalid field set")
+    _validate_blinded_scalar_fields(payload, "presented_text")
+
+
+def _validate_blinded_scalar_fields(payload: Mapping[str, Any], text_field: str) -> None:
+    for field in ("item_id", text_field, "rubric_version"):
+        if not isinstance(payload[field], str) or not payload[field].strip():
+            raise ValueError("blinded payload requires non-empty text scalar fields")
+    if not isinstance(payload["duplicate_subset"], bool):
+        raise ValueError("blinded payload duplicate_subset must be boolean")
 
 
 def select_duplicate_subset(
@@ -286,9 +300,10 @@ def freeze_blinded_tasks(
     rows = [dict(record) for record in records]
     if not rows:
         raise ValueError("annotation packet preparation requires records")
-    item_ids = [str(row.get("episode_id") or row.get("item_id") or "").strip() for row in rows]
-    if any(not item_id for item_id in item_ids) or len(set(item_ids)) != len(item_ids):
-        raise ValueError("annotation records require unique, non-empty item IDs")
+    item_ids = [row.get("episode_id") or row.get("item_id") or "" for row in rows]
+    if any(not isinstance(item_id, str) or not item_id or item_id != item_id.strip()
+           for item_id in item_ids) or len(set(item_ids)) != len(item_ids):
+        raise ValueError("annotation records require unique, canonical non-empty string item IDs")
     duplicate_ids = set(select_duplicate_subset(item_ids, fraction=fraction, seed=seed))
     tasks = [
         BlindedAnnotationTask.from_record(
@@ -323,9 +338,10 @@ def freeze_blinded_outcome_tasks(
     rows = [dict(record) for record in records]
     if not rows:
         raise ValueError("outcome annotation preparation requires records")
-    item_ids = [str(row.get("episode_id") or row.get("item_id") or "").strip() for row in rows]
-    if any(not item_id for item_id in item_ids) or len(set(item_ids)) != len(item_ids):
-        raise ValueError("outcome records require unique, non-empty item IDs")
+    item_ids = [row.get("episode_id") or row.get("item_id") or "" for row in rows]
+    if any(not isinstance(item_id, str) or not item_id or item_id != item_id.strip()
+           for item_id in item_ids) or len(set(item_ids)) != len(item_ids):
+        raise ValueError("outcome records require unique, canonical non-empty string item IDs")
     duplicate_ids = set(select_duplicate_subset(item_ids, fraction=fraction, seed=seed))
     tasks = [
         BlindedOutcomeTask.from_record(
