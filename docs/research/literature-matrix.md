@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1922,3 +1922,13 @@ Drive check: "Proposta de Mestrado" (modified 2026-10-28) is unchanged; no thesi
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material. The ISSTA 2027 timeline concern (decision 12) now rests on the official conference site, which lists the mandatory abstract on 2027-01-08 and the full paper on 2027-01-11; the concern itself is unchanged (readiness gate still no_go with 23 blockers). The track's call-for-papers text was not read, so page limits and artifact policy remain unchecked. Human decision still required.
 
 **Offline action (test, not a literature claim).** `test_register_records_timeline_concern_with_confirmed_dates` replaces the earlier "unverified dates" assertion: the register must state the dates are confirmed on the conference site and that the call-for-papers page was not retrievable.
+
+## 2026-12-12 search log (no new scored source) and an envelope-calculator hardening
+
+Search date: 2026-12-12. One standard web search (requirement quality defects and constraint loss in LLM code generation) and one arXiv abstract-page fetch. Deduplicated: arXiv 2611.20195 (Onagh and Nayebi, specification explicitness), 2609.29208, 2507.20439, 2501.04810 and 2606.25550 are already in this matrix and were not re-scored; arXiv 2407.06153 (a code-generation error taxonomy, not about requirement quality) was seen in results and is not scored. No source found that tracks requirement or constraint loss across agent pipelines.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) is unchanged and read-only for this connector (canEdit false); no edit was attempted.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (code and tests, not a literature claim).** `eval.prepilot_envelope` accepted NaN/inf assumptions and a boolean `design.episode_count`, and did not validate `duplicate_subset_fraction` or `contingency_fraction`, so a malformed plan could yield a NaN budget block (the class of defect fixed for the readiness gate in #256). It now rejects non-finite assumptions and malformed plan fields; `test_non_finite_assumptions_are_rejected` and `test_malformed_plan_design_fields_are_rejected` fail without the change. The readiness gate remains `no_go` with 23 blockers.
