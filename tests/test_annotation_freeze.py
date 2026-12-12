@@ -37,6 +37,44 @@ def test_freeze_blinded_tasks_is_outcome_blind_and_reproducible() -> None:
         assert "artifact" not in task
 
 
+@pytest.mark.parametrize('value', [True, 1, -2.5, float('nan'), float('inf')])
+def test_primary_outcome_constructor_rejects_nontext_with_validation_error(value):
+    from label_plane.annotation_protocol import BlindedOutcomeTask
+
+    with pytest.raises(ValueError, match='generated artifact'):
+        BlindedOutcomeTask(item_id='e-1', generated_acceptance_criteria=value,
+                           reference_constraints=('Reject expired requests.',))
+
+
+@pytest.mark.parametrize('field', ['generated_acceptance_criteria', 'artifact'])
+@pytest.mark.parametrize('value', [True, 1, -2.5, float('nan'), float('inf')])
+def test_primary_outcome_rejects_nontext_scalars_before_coercion(field, value):
+    from label_plane.annotation_protocol import freeze_blinded_outcome_tasks
+
+    with pytest.raises(ValueError, match='generated artifact'):
+        freeze_blinded_outcome_tasks([{'episode_id': 'e-1', field: value,
+                                      'reference_constraints': ['Reject expired requests.']}])
+
+
+@pytest.mark.parametrize('field', ['generated_acceptance_criteria', 'artifact'])
+@pytest.mark.parametrize('artifact', ['Reject expired café requests.',
+    {'criterion': 'Reject expired café requests.', 'threshold': 5, 'enabled': True},
+    ['Reject expired café requests.', {'threshold': 5}],
+    ('Reject expired café requests.',)])
+def test_primary_outcome_preserves_text_and_structured_artifacts(field, artifact):
+    import json
+    from label_plane.annotation_protocol import freeze_blinded_outcome_tasks
+
+    tasks, selection = freeze_blinded_outcome_tasks([
+        {'episode_id': 'e-1', field: artifact,
+         'reference_constraints': ['Reject expired requests.']}])
+    expected = artifact if isinstance(artifact, str) else json.dumps(
+        artifact, ensure_ascii=False, indent=2, sort_keys=True)
+    assert tasks[0]['generated_acceptance_criteria'] == expected
+    assert selection['item_count'] == 1
+    assert tasks[0]['reference_constraints'] == ['Reject expired requests.']
+
+
 def test_primary_outcome_packets_show_artifact_and_reference_without_condition() -> None:
     from label_plane.annotation_protocol import freeze_blinded_outcome_tasks
 

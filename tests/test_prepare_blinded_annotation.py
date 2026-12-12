@@ -55,6 +55,24 @@ def test_distinct_nested_members_and_repeated_array_values_remain_valid(format, 
     assert source.read_bytes() == original
 
 
+@pytest.mark.parametrize('field', ['generated_acceptance_criteria', 'artifact'])
+@pytest.mark.parametrize('value', [True, 1, -2.5])
+def test_primary_export_rejects_nontext_artifact_without_outputs(
+    field, value, tmp_path, monkeypatch, capsys,
+):
+    source = tmp_path/'episodes.json'
+    source.write_text(json.dumps([{'episode_id': 'e-1', field: value,
+        'reference_constraints': ['Reject expired requests.']}]), encoding='utf-8')
+    original = source.read_bytes()
+    tasks, manifest = tmp_path/'tasks.jsonl', tmp_path/'selection.json'
+    with pytest.raises(SystemExit) as error:
+        invoke(monkeypatch, source, tasks, manifest)
+    assert error.value.code == 1
+    assert not tasks.exists() and not manifest.exists()
+    assert source.read_bytes() == original
+    assert 'prepared' not in capsys.readouterr().out
+
+
 @pytest.fixture
 def private_input(tmp_path):
     path = tmp_path / 'episodes.json'

@@ -1683,3 +1683,31 @@ evaluate multimodal acceptance generation. Their atomic coverage evaluation is
 relevant; retrieval/refinement benefits do not establish T1–T3 warning validity.
 Keep mitigation evaluation separate from H1/H2; adopt no additional baseline
 without an explicit design decision.
+
+
+## 2026-12-12 — primary artifact admission and instrument threats
+
+Primary outcome record conversion must not turn booleans or numeric scalars into
+annotator-visible acceptance-criteria text. Reject them with ValueError before
+packet preparation. Preserve existing text verbatim and existing mapping/list/tuple
+serialization; nested numeric or boolean fields within those containers remain
+permitted. This is a structural admission rule, not semantic validation of a
+criterion or container. Missing/blank artifacts remain invalid.
+
+Twenty-one negative regressions expose the previous boundary behavior (sixteen
+unsafe admissions and five uncontrolled constructor errors); eight positive
+controls preserve valid formats and aliases. All 258 affected tests pass.
+Refresh only the changed implementation digest in the candidate freeze inventory.
+Candidate status does not imply a confirmed design or collection authorization.
+
+### Repetition and trajectory inspection have different evidential roles
+
+[Reiter et al., UncertaiNLP 2026 workshop](https://doi.org/10.18653/2026.uncertainlp-main.20)
+separate repeated-run reliability from task-design sensitivity. Future auxiliary
+LLM annotation must declare its instrument settings and undergo sensitivity
+review; confidence cannot substitute for independent human outcome labels.
+
+[Li and Storhaug, ResponsibleSE/FSE Companion 2026 workshop](https://doi.org/10.1145/3803437.3805548)
+propose retrospective trajectory summaries, with success/failure supplied to
+their summarizer. Such summaries are diagnostic context, not admissible H2
+prefix features. Preserve the T1–T3 cutoff and paired B0/B3 test.

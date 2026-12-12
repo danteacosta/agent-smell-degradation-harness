@@ -2221,3 +2221,37 @@ The CLI is outside the current freeze inventory, which remains unchanged.
 No labels, approvals, qualified providers or confirmatory episodes were created.
 Human corpus/reference review, frozen design decisions and authorized provider
 qualification remain dependencies.
+
+
+## 2026-12-12 review — artifact admission and evaluation instruments
+
+Search date: 2026-12-12. Screened requirements ambiguity/defects and acceptance
+generation, agent process evaluation/provenance, annotation/calibration/repeated
+runs, and observability/product alternatives. The sources below were absent by
+DOI/title in the existing matrix. Read abstracts, methods, results and limitations
+in the linked full texts. Neither source establishes the independently reproduced
+artifact-coercion defect.
+
+| Reference / evidence status | Question, data and method | Result / limitations | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Reiter et al., [Reliable but Design-Sensitive: Instrument Uncertainty in LLM Annotation](https://doi.org/10.18653/2026.uncertainlp-main.20), UncertaiNLP 2026 workshop proceedings, ACL; [PDF read](https://aclanthology.org/2026.uncertainlp-main.20.pdf) | Seven models, 12 factorial designs, three runs, 3,000 tweets; agreement, variance decomposition and confidence calibration. | Stable repeated labels can remain design-sensitive; confidence is not human agreement. Subjective moderation tasks, fixed temperature/window, selected models and no agent workflows restrict transfer. | Thesis: reliability is distinct from validity. Experiment: retain independent human labels; any future auxiliary LLM instrument needs declared prompt/batching/confidence settings and sensitivity review. Product: confidence alone cannot certify semantic retention. Action: record this qualification threat without replacing human annotation. | 7/10: published workshop, factorial method and public analyses/data; indirect task/domain and limited model sampling. |
+| Li and Storhaug, [Reproducible, Explainable, and Effective Evaluations of Agentic AI for Software Engineering](https://doi.org/10.1145/3803437.3805548), ResponsibleSE 2026 workshop, FSE Companion; position paper; [author manuscript read](https://arxiv.org/pdf/2604.01437) | Convenience review of 18 papers; LLM summaries compare three models on ten cases selected from one model's failures. | Demonstrates trajectory-analysis feasibility, not causal or predictive validity. Non-exhaustive selection, outcome-conditioned summaries and summarizer bias limit inference. | Thesis: diagnostic lineage is not prospective detection. Experiment: success/failure-conditioned summaries cannot enter H2 prefix features. Product: retrospective diagnosis is a separate hypothesis. Action: preserve paired B0/B3 evaluation and time-cutoff audits rather than substituting narrative comparisons. | 6/10: published workshop position paper with replication package; small selected proof of concept and unvalidated automated interpretation. |
+
+### Blocker reduced: nontext artifacts admitted as primary outcome evidence
+
+Before this review, primary outcome record conversion stringified scalar values
+such as true, 1, -2.5, NaN and infinity into non-empty annotator-visible text.
+Ten record-level rejection regressions and six private CLI regressions reproduced
+this unsafe admission; five direct-constructor cases instead raised uncontrolled
+AttributeError. These inputs now raise a controlled ValueError, and the CLI exits
+1 before creating either output. Eight positive controls preserve exact Unicode
+text and existing mapping/list/tuple serialization across both source aliases.
+
+The affected annotation, rubric, IRR and freeze suite passes 258 tests.
+Only the annotation implementation's digest changes in the candidate freeze
+manifest; all other entries and candidate status are retained. This is input-type
+admission, not semantic approval: textual or structured artifacts still require
+independent review, constraint-level labels and leakage controls.
+No provider, human label, approval receipt or confirmatory result was created.
+Next human dependency: review references/corpus, settle the frozen instrument and
+authorize bounded qualification of two distinct providers.

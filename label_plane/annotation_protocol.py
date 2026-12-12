@@ -76,7 +76,8 @@ class BlindedOutcomeTask:
     duplicate_subset: bool = False
 
     def __post_init__(self) -> None:
-        if not self.item_id or not self.generated_acceptance_criteria.strip():
+        if (not self.item_id or not isinstance(self.generated_acceptance_criteria, str)
+                or not self.generated_acceptance_criteria.strip()):
             raise ValueError("outcome task requires item_id and generated artifact")
         if not self.reference_constraints or any(
             not isinstance(value, str) or not value.strip()
@@ -100,6 +101,8 @@ class BlindedOutcomeTask:
             artifact = record.get("artifact")
         if isinstance(artifact, Mapping) or isinstance(artifact, (list, tuple)):
             artifact = json.dumps(artifact, ensure_ascii=False, indent=2, sort_keys=True)
+        if not isinstance(artifact, str):
+            raise ValueError("outcome task requires generated artifact as text or a structured container")
         references = record.get("reference_constraints")
         if references is None:
             references = record.get("independent_reference_constraints")
@@ -109,7 +112,7 @@ class BlindedOutcomeTask:
             references = []
         return cls(
             item_id=item_id,
-            generated_acceptance_criteria=str(artifact or ""),
+            generated_acceptance_criteria=artifact,
             reference_constraints=tuple(references),
             rubric_version=rubric_version,
             duplicate_subset=duplicate_subset,
