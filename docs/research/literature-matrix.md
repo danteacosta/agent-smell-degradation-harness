@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1932,3 +1932,13 @@ Drive check: "Proposta de Mestrado" (modified 2026-10-28) is unchanged and read-
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 
 **Offline action (code and tests, not a literature claim).** `eval.prepilot_envelope` accepted NaN/inf assumptions and a boolean `design.episode_count`, and did not validate `duplicate_subset_fraction` or `contingency_fraction`, so a malformed plan could yield a NaN budget block (the class of defect fixed for the readiness gate in #256). It now rejects non-finite assumptions and malformed plan fields; `test_non_finite_assumptions_are_rejected` and `test_malformed_plan_design_fields_are_rejected` fail without the change. The readiness gate remains `no_go` with 23 blockers.
+
+## 2026-12-13 search log (no new scored source) and a blocker owner map
+
+Search date: 2026-12-13. Two standard web searches (requirement ambiguity/underspecification in LLM agents; acceptance-criteria generation and lost testable conditions). Deduplicated: Quattrocchi et al. (arXiv 2507.15157, IEEE TSE 2026), ReqGenX (ESEM 2026) and 2508.06888 are already in this matrix. Ambig-SWE (arXiv 2502.13069, ICLR 2026), ClarifyCoder (2504.16331) and SpecFix (2505.07270) concern clarification/repair of ambiguous prompts; seen in result lists only, not opened and not scored. The ReqGenX PDF could not be text-extracted today, so its row is unchanged. No source found that tracks requirement or condition loss across agent pipelines.
+
+Drive check: no file matching "Mestrado" was modified after 2026-12-10; "Proposta de Mestrado" (modified 2026-10-28) is read-only for this connector (canEdit false); no edit was attempted.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (documentation and test, not a literature claim).** `docs/preregistration/2026-12-13-prepilot-blocker-owner-map.md` assigns an owner and next action to each of the 23 readiness blockers; `test_owner_map_lists_exactly_the_current_blockers` fails if the gate's blocker set and the map diverge. The gate remains `no_go`.
