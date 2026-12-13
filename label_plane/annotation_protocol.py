@@ -257,8 +257,25 @@ def validate_duplicate_subset(annotations: Iterable[Any], duplicate_item_ids: It
 
 
 
+def _canonical_sha256(value: Any) -> str:
+    return sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
+                             separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+
+
+def validate_annotation_packet_binding(
+    tasks: list[dict[str, Any]], selection: Mapping[str, Any],
+) -> None:
+    """Check content/checksum binding, not authenticity or scientific validity."""
+    if selection.get("annotation_tasks_sha256") != _canonical_sha256(tasks):
+        raise ValueError("annotation packet binding missing or mismatched")
+    body = {key: value for key, value in selection.items() if key != "selection_sha256"}
+    if selection.get("selection_sha256") != _canonical_sha256(body):
+        raise ValueError("annotation selection checksum mismatch")
+
+
 def _selection_manifest(
     *,
+    tasks: list[dict[str, Any]],
     item_count: int,
     duplicate_ids: set[str],
     fraction: float,
@@ -276,15 +293,9 @@ def _selection_manifest(
         "duplicate_item_count": len(duplicate_ids),
         "duplicate_item_ids": sorted(duplicate_ids),
         "rubric_version": rubric_version,
+        "annotation_tasks_sha256": _canonical_sha256(tasks),
     }
-    selection["selection_sha256"] = sha256(
-        json.dumps(
-            selection,
-            ensure_ascii=False,
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
-    ).hexdigest()
+    selection["selection_sha256"] = _canonical_sha256(selection)
     return selection
 
 
@@ -317,6 +328,7 @@ def freeze_blinded_tasks(
         validate_blinded_payload(task)
     tasks.sort(key=lambda task: str(task["item_id"]))
     return tasks, _selection_manifest(
+        tasks=tasks,
         item_count=len(tasks),
         duplicate_ids=duplicate_ids,
         fraction=fraction,
@@ -355,6 +367,7 @@ def freeze_blinded_outcome_tasks(
         validate_blinded_outcome_payload(task)
     tasks.sort(key=lambda task: str(task["item_id"]))
     return tasks, _selection_manifest(
+        tasks=tasks,
         item_count=len(tasks),
         duplicate_ids=duplicate_ids,
         fraction=fraction,
@@ -389,4 +402,5 @@ __all__ = [
     "freeze_blinded_outcome_tasks", "freeze_blinded_tasks", "load_annotation_rubric",
     "select_duplicate_subset", "validate_blinded_outcome_payload",
     "validate_blinded_payload", "validate_duplicate_subset",
+    "validate_annotation_packet_binding",
 ]

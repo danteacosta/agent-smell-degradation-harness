@@ -2255,3 +2255,42 @@ independent review, constraint-level labels and leakage controls.
 No provider, human label, approval receipt or confirmatory result was created.
 Next human dependency: review references/corpus, settle the frozen instrument and
 authorize bounded qualification of two distinct providers.
+
+
+## 2026-12-13 review — bind annotation receipts to visible content
+
+Search date: 2026-12-13. Screened requirements defects/ambiguity and acceptance
+generation, agent process evaluation/provenance, annotation/calibration/inference,
+and observability/product alternatives. Deduplicated the following sources by
+DOI/title against this matrix. Read their abstracts, method, findings and
+limitations. The packet-binding defect below was independently reproduced;
+neither publication establishes that implementation defect.
+
+| Reference / evidence status | Question, data and method | Findings / limitations | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Habiba and Wagner, [Three decades of requirements engineering for artificial intelligence](https://doi.org/10.1007/s00766-026-00483-8), Requirements Engineering 32:1 (2027), published online 10 December 2026; peer-reviewed narrative survey | Synthesizes existing mappings/reviews and selected grey literature across three AI eras; eight interpretive gaps, not a new primary sample. | AI-specific requirements monitoring remains thin relative to operational observability. Non-exhaustive selection, inherited domain bias and judgment-based agenda restrict novelty claims. | Thesis: position within established requirements-at-runtime work. Experiment: no H1/H2 evidence imported. Product: requirements-linked diagnosis is a research opportunity, not customer validation. Action: narrow positioning; its tension identifiers T1–T3 are not our temporal checkpoints. | 7/10: reviewed, traceable synthesis and explicit threats; narrative taxonomy and roadmap remain interpretive. |
+| Lee et al., [How to Correctly Report LLM-as-a-Judge Evaluations](https://proceedings.mlr.press/v306/lee26bl.html), ICML 2026, PMLR 306:65231–65252; peer-reviewed; [author manuscript v4 read](https://arxiv.org/pdf/2511.21140v4) | Binary judge-error correction and test/calibration uncertainty; theory, Monte Carlo and six Chatbot Arena target models, 100 random splits. | Reduces observed estimation bias under stated assumptions. Assumes resolved human truth and stable class-conditional judge errors; iid formulation does not establish project-clustered inference. Current judges need not outperform human-only variance. | Thesis: auxiliary evaluation context. Experiment: retain human labels and project grouping; do not copy intervals without adapting assumptions. Product: calibrated reporting is not semantic assurance. Action: document transfer limits; adopt no estimator. | 8/10: reviewed theory, inspectable assumptions and implementation; indirect benchmark and no clustered adaptation here. |
+
+### Blocker reduced: selection receipts did not bind visible annotation material
+
+Before this review, changing requirement text, generated criteria or independent
+reference constraints while preserving IDs/seed left selection_sha256 unchanged.
+Three regressions reproduce those content substitutions on the previous code.
+
+New selections add annotation_tasks_sha256 over the ordered, validated visible
+packets. selection_sha256 also covers that field. Duplicate sampling still uses
+only canonical IDs and the prespecified seed/fraction before labels; the draw
+does not depend on artifact content. The preparation CLI checks the binding
+before export. validate_annotation_packet_binding supports later handoff checks.
+
+Eighteen new cases cover content changes, task/manifest tampering, sequence
+changes, source-order invariance, hidden metadata exclusion and legacy receipts.
+Existing CLI round trips now verify their parsed packets against the manifest.
+All 276 affected annotation/rubric/IRR/freeze tests pass.
+
+The candidate freeze refreshes only the annotation implementation digest.
+Neither status nor scientific eligibility is promoted. Legacy receipts and
+evidence are retained; missing content binding is not silently upgraded.
+A checksum does not authenticate an origin, prove independent annotation or
+prevent an actor replacing both material and receipt. Human-reviewed source
+custody, references, rubric/split decisions and runtime authorization remain gates.

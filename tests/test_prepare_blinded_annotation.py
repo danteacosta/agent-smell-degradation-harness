@@ -157,6 +157,7 @@ def test_fresh_export_preserves_source_and_existing_packet_contract(
     status = json.loads(capsys.readouterr().out)
     assert status['status'] == 'prepared'
     assert selection['selection_sha256'] == status['selection_sha256']
+    prepare.validate_annotation_packet_binding([packet], selection)
     assert selection['item_count'] == 1
     assert packet['item_id'] == 'item-café'
     assert packet['duplicate_subset'] is True

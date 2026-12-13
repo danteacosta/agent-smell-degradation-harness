@@ -15,6 +15,7 @@ from label_plane.annotation_protocol import (  # noqa: E402
     freeze_blinded_outcome_tasks,
     freeze_blinded_tasks,
     load_annotation_rubric,
+    validate_annotation_packet_binding,
 )
 
 
@@ -88,6 +89,7 @@ def main() -> int:
             seed=args.seed,
             rubric_version=str(rubric["rubric_version"]),
         )
+        validate_annotation_packet_binding(tasks, selection)
         args.tasks.parent.mkdir(parents=True, exist_ok=True)
         args.manifest.parent.mkdir(parents=True, exist_ok=True)
         with args.tasks.open("x", encoding="utf-8") as task_output, args.manifest.open(

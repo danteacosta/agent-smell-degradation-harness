@@ -1711,3 +1711,45 @@ review; confidence cannot substitute for independent human outcome labels.
 propose retrospective trajectory summaries, with success/failure supplied to
 their summarizer. Such summaries are diagnostic context, not admissible H2
 prefix features. Preserve the T1–T3 cutoff and paired B0/B3 test.
+
+
+## 2026-12-13 — content-bound annotation handoff
+
+New annotation-selection/v1 manifests add annotation_tasks_sha256, computed over
+the ordered visible packet list using JSON with sorted object keys, UTF-8,
+ensure_ascii=False, separators=(",", ":"), and allow_nan=False.
+selection_sha256 covers the entire manifest except selection_sha256 itself,
+including the new content digest. These hashes bind parsed logical content,
+not raw JSONL formatting or file bytes.
+
+Use validate_annotation_packet_binding(tasks, selection) after reading a trusted
+private export and its retained receipt. The preparation CLI also checks before
+writing. Changes to visible requirements, artifacts, references, rubric,
+duplicate flags or packet order fail the content check; manifest edits fail its
+checksum. The verifier checks binding only, not packet semantics, signatures,
+origin authenticity or the scientific validity of labels.
+
+The duplicate draw remains seeded from IDs before labels. Hidden condition,
+provider and oracle metadata remain excluded from visible packets and their
+digest. Custody manifests/digests belong to the label plane and must not become
+H2 predictor features. They do not certify leakage absence.
+
+This is an additive field for new candidate receipts. Older manifests without it
+remain historical evidence, but the content-binding verifier rejects them.
+Do not rewrite old receipts or represent them as content-bound. Any new handoff
+needs regenerated packets/receipt and the applicable human review.
+The candidate freeze changes only the implementation digest; it stays candidate.
+Three regressions demonstrated the old substitution gap; 276 affected tests pass.
+
+### Positioning and auxiliary-inference limits
+
+[Habiba and Wagner](https://doi.org/10.1007/s00766-026-00483-8)
+situate AI-specific monitoring within established requirements-at-runtime work.
+Treat the narrative agenda as positioning, not proof of an exclusive novelty
+gap. Their T1–T3 tension names are unrelated to this protocol's checkpoints.
+
+[Lee et al., ICML 2026](https://proceedings.mlr.press/v306/lee26bl.html)
+account for both judge calibration and evaluation uncertainty under stated
+assumptions. Their iid intervals cannot be transferred directly to project
+clusters. Retain human outcome labels and project-level inference; adopt no
+new estimator without an explicit methodological decision.
