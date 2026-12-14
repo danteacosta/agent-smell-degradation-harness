@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-13
+Last updated: 2026-12-14
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
