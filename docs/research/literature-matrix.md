@@ -1942,3 +1942,13 @@ Drive check: no file matching "Mestrado" was modified after 2026-12-10; "Propost
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 
 **Offline action (documentation and test, not a literature claim).** `docs/preregistration/2026-12-13-prepilot-blocker-owner-map.md` assigns an owner and next action to each of the 23 readiness blockers; `test_owner_map_lists_exactly_the_current_blockers` fails if the gate's blocker set and the map diverge. The gate remains `no_go`.
+
+## 2026-12-14 search log (no new scored source) and an assumptions template
+
+Search date: 2026-12-14. Two standard web searches (requirement smells and LLM code generation; agent-trajectory provenance and early warning). Deduplicated: arXiv 2609.29208, 2501.04810, 2606.25550, 2507.20439, 2603.00822, 2606.07889, 2609.10416, 2607.06184, 2605.17169 and 2603.23806 are already in this matrix and were not re-scored; arXiv 2610.37434 (FeatureArc) is already referenced and unchanged. arXiv 2412.18989 and 2510.03029 concern code smells in generated code, not requirement quality; seen in result lists only, not opened and not scored. AgentProvenance (pkg.go.dev) is a software package, product context only, not evidence. No source found that tracks requirement or condition loss across agent pipelines.
+
+Drive check: no file matching "Mestrado" was modified after 2026-12-10; "Proposta de Mestrado" (modified 2026-10-28) is read-only for this connector (canEdit false); no edit was attempted.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (template and test, not a literature claim).** `data/prepilot/envelope-assumptions.template.json` lists the five assumptions `eval.prepilot_envelope` requires, all `null`; `test_assumptions_template_lists_every_required_key_and_yields_no_estimate` fails if the template drifts from `REQUIRED` or if an unfilled template ever yields a budget. This prepares the two budget/effort blockers but clears none: the values and the approval remain human acts.

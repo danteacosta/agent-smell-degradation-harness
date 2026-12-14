@@ -93,3 +93,17 @@ def test_malformed_plan_design_fields_are_rejected():
         plan[section][field] = value
         with pytest.raises(ValueError):
             compute_envelope(plan, ASSUMPTIONS)
+
+
+ASSUMPTIONS_TEMPLATE = ROOT / "data" / "prepilot" / "envelope-assumptions.template.json"
+
+
+def test_assumptions_template_lists_every_required_key_and_yields_no_estimate(capsys):
+    from eval.prepilot_envelope import REQUIRED
+
+    template = json.loads(ASSUMPTIONS_TEMPLATE.read_text(encoding="utf-8"))
+    assert {k for k in template if not k.startswith("_")} == set(REQUIRED)
+    assert all(template[k] is None for k in REQUIRED)
+    # An unfilled template must be rejected, never turned into a budget.
+    assert main(["--plan", str(CANDIDATE), "--assumptions", str(ASSUMPTIONS_TEMPLATE)]) == 2
+    assert "must be a number" in capsys.readouterr().err
