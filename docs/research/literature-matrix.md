@@ -480,7 +480,7 @@ a confirmatory H1/H2 claim.
 
 | Reference / evidence | Question, sample and method | Result / limitations | Thesis / experiment / product relevance and action | Credibility |
 | --- | --- | --- | --- | ---: |
-| *Automata from Agent Traces: Failure and Next-Step Prediction*, arXiv 2608.23670v1, 2026, **preprint**; [arXiv](https://arxiv.org/abs/2608.23670) | Can finite-state machines extracted from agent traces predict failure and next steps? 12 public benchmarks over 8 domains; 2,000 SWE-agent traces; deterministic prefix-tree/right-congruence construction; gradient-boosted failure classifier; prefix monitor. | Full-trace failure AUROC 0.799 on SWE-agent (up to 0.941 on tau2-bench telecom) differs from prefix-monitor rank-AUROC 0.66 near 25% completion. Retrospective trace replay simulates stopping near 32%; it does not establish a live intervention benefit. High failure prevalence makes F1 alone misleading. Splits are random 80/20 by trace with no task/repo stratification reported; the activity-extraction function is dataset-specific; no requirement or task semantics. | Thesis/experiment: shows that a semantics-free process-structure monitor can already rank failing runs before the end, so B0 (static + operational) must not be assumed weak; any B3 gain has to be shown over a strong structure-only operational feature set, with project-level splits (their trace-level split does not establish unseen-project generalization and risks shared-project regularities). Product: a cheap generic trace monitor is the obvious alternative to explaining *which* requirement condition was lost. Action: add a "structure-only trace monitor" as an optional operational ablation (see `temporal-warning-protocol.md`); no change to B0/B3 definitions. | 5/10: transparent method and many datasets, but preprint, trace-level split, outcome = task failure rather than constraint loss. |
+| **Historical v1 assessment; revised-version update: 2026-12-14 below.** *Automata from Agent Traces: Failure and Next-Step Prediction*, arXiv 2608.23670v1, 2026, **preprint at the original reading date**; [arXiv](https://arxiv.org/abs/2608.23670) | Can finite-state machines extracted from agent traces predict failure and next steps? 12 public benchmarks over 8 domains; 2,000 SWE-agent traces; deterministic prefix-tree/right-congruence construction; gradient-boosted failure classifier; prefix monitor. | Full-trace failure AUROC 0.799 on SWE-agent (up to 0.941 on tau2-bench telecom) differs from prefix-monitor rank-AUROC 0.66 near 25% completion. Retrospective trace replay simulates stopping near 32%; it does not establish a live intervention benefit. High failure prevalence makes F1 alone misleading. Splits are random 80/20 by trace with no task/repo stratification reported; the activity-extraction function is dataset-specific; no requirement or task semantics. | Thesis/experiment: shows that a semantics-free process-structure monitor can already rank failing runs before the end, so B0 (static + operational) must not be assumed weak; any B3 gain has to be shown over a strong structure-only operational feature set, with project-level splits (their trace-level split does not establish unseen-project generalization and risks shared-project regularities). Product: a cheap generic trace monitor is the obvious alternative to explaining *which* requirement condition was lost. Action: add a "structure-only trace monitor" as an optional operational ablation (see `temporal-warning-protocol.md`); no change to B0/B3 definitions. | 5/10: transparent method and many datasets, but preprint, trace-level split, outcome = task failure rather than constraint loss. |
 | Li et al., *CodeTracer: Towards Traceable Agent States*, arXiv 2604.11641v3, 2026, **preprint**; [arXiv](https://arxiv.org/abs/2604.11641) | Can failure onset be localized in long code-agent trajectories? CodeTraceBench: 4,354 annotated trajectories (3,326 after filtering) from 5 benchmarks, 5 backbones, 4 agent frameworks; tree-indexed traces and backward tracing from failing tests; reflective replay of diagnoses into failed runs. | Step-level macro F1 about 46-48% vs 16-19% for bare LLM; replay improves Pass@1 with matched replay budgets, but diagnosis tokens are additional expenditure. Labels by the authors only, Cohen kappa 0.73 on a 15% double-annotated subset; error taxonomy is environment/dependency/localization/hypothesis/verification/looping, not requirement conditions; offline matched budgets. | Thesis: another *post hoc* earliest-failure localizer working backward from test failure; it reinforces the SWE-RPG framing already recorded (retrospective attribution vs prospective pre-T4 lineage) and adds no requirement-loss construct. Experiment: its agreement level (0.73, single annotation team) is a reminder that stage labels need blind double annotation; no change. Product: tree-indexed trace normalization across frameworks is the integration cost our adapter layer will also face; context only. | 5/10: large, open-ended benchmark, but preprint, author-only labels, wrong construct. |
 
 Candidates found but not read in full (not matrix entries, no claim): arXiv 2606.04990
@@ -2294,3 +2294,54 @@ evidence are retained; missing content binding is not silently upgraded.
 A checksum does not authenticate an origin, prove independent annotation or
 prevent an actor replacing both material and receipt. Human-reviewed source
 custody, references, rubric/split decisions and runtime authorization remain gates.
+
+
+## 2026-12-14 review — private handoff verification and a revised trace baseline
+
+Search date: 2026-12-14. Screened requirements defects/acceptance generation,
+agent process evaluation and failure prediction, annotation/inference, and open
+observability alternatives. Existing sources were deduplicated by DOI/title or
+arXiv ID. This is a version update to the existing Automata entry, not another
+independent study or a second vote for the same finding.
+
+### Automata, canonical source 2608.23670 — v2 update
+
+Cho et al., [Automata from Agent Traces](https://arxiv.org/html/2608.23670v2),
+revised 12 November 2026; NeurIPS 2026 conference listing
+[verified in the official catalog](https://neurips.cc/Downloads/2026).
+Read v2 abstract, method, results, split/CV details, runtime replay and limitations.
+Question/sample/method: structural prediction across 12 datasets; nine with
+outcomes; directly-follows automata, not identification of the generating language.
+Results/limits: full-trace and prefix prediction remain distinct. Training-only
+repeated stratified CV supplements an 80/20 trace holdout; it does not establish
+unseen-project generalization. Runtime intervention is simulated.
+Thesis/experiment: task-failure prediction is not constraint-loss detection.
+Product: structural diagnosis remains a competing hypothesis.
+Action: retain the optional operational comparator; distinguish supervised FSM-D
+from label-free structure and fit transformations only on training projects.
+No baseline is adopted or redefined.
+Credibility: 7/10, updated from the historical 5/10 preprint assessment:
+conference listing, inspectable methods and added robustness; split/construct
+mismatch and dataset-specific activity extraction still limit transfer.
+
+### Blocker reduced: verification required custom Python at handoff
+
+The packet-binding API existed, but there was no supported file-level command
+anchored to the separately retained preparation receipt.
+scripts/verify_blinded_annotation.py now requires private task/manifest paths
+and expected selection_sha256 from that receipt. It checks the anchored digest,
+closed visible payloads, canonical unique IDs, counts, duplicate IDs and rubric
+consistency, then both content/checksum bindings. JSON and JSONL are supported.
+Duplicate JSON members, legacy unbound manifests and malformed material fail
+closed. The command emits binding_verified metadata only and writes no files.
+
+Twenty-six new tests exercise valid formats/kinds and adversarial handoffs,
+including replacement of both packets and manifest with recomputed hashes
+against the old retained receipt. Input bytes and directory contents remain
+unchanged. All 302 affected tests pass; the existing freeze inventory is
+unchanged because this verifier is outside it. Candidate status remains.
+
+This proves integrity against the supplied receipt, not the receipt's origin,
+independent annotation, semantic validity, frozen design or collection
+authorization. The user must retain the original receipt separately.
+No private Drive content, real labels, provider calls or approvals were added.

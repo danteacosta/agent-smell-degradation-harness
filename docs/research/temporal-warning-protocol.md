@@ -25,7 +25,7 @@ Do not use terminal results to construct any alert or tune the threshold.
 
 Optional comparator (not a redefinition of B0): a semantics-free, structure-only
 trace monitor (for example a finite-state or directly-follows model over tool/step
-activity, as in [arXiv 2608.23670](https://arxiv.org/abs/2608.23670), a preprint)
+activity, as in [Automata v2](https://arxiv.org/html/2608.23670v2), listed at NeurIPS 2026; the original v1 assessment remains historical)
 may be run as an extra operational ablation with the same project-level split,
 calibration-only thresholds and stage allowlists. It is fitted on training projects
 only; the cited work splits by trace, which risks shared-project regularities
@@ -1753,3 +1753,42 @@ account for both judge calibration and evaluation uncertainty under stated
 assumptions. Their iid intervals cannot be transferred directly to project
 clusters. Retain human outcome labels and project-level inference; adopt no
 new estimator without an explicit methodological decision.
+
+
+## 2026-12-14 — read-only verification before annotation handoff
+
+Keep selection_sha256 from the preparation command's receipt in a separate,
+trusted private record. Before handing off or consuming exported packets, run:
+
+```bash
+python scripts/verify_blinded_annotation.py \
+  --tasks /private/annotation/tasks.jsonl \
+  --manifest /private/annotation/selection.json \
+  --expected-selection-sha256 ORIGINAL_PREPARATION_SELECTION_SHA256
+```
+
+Replace the uppercase token with the original 64-character lowercase hexadecimal
+digest. Do not obtain it from the manifest currently being checked; replacing
+both files and recomputing their hashes must not establish a new trusted anchor.
+
+The command reads private JSON/JSONL only, checks the retained receipt plus
+packet/manifest bindings and visible contract consistency, and prints
+binding_verified with counts and selection_sha256 on success.
+Failures exit nonzero with no success receipt. Both paths must remain outside
+the repository. No file is rewritten, repaired, deleted or uploaded.
+The CLI does not generate human labels or approve the source, rubric or split.
+
+This verifies canonical parsed content rather than raw file bytes. A successful
+check does not establish source authenticity, semantic label validity,
+annotation independence, leakage absence or scientific eligibility.
+A compromised original receipt remains a threat. Legacy unbound manifests
+remain historical; they are rejected for this content-bound handoff.
+The unchanged freeze inventory and candidate status confer no launch authority.
+Twenty-six new cases plus the existing affected suite pass (302 tests).
+
+### Revised operational-monitor antecedent
+
+[Automata v2](https://arxiv.org/html/2608.23670v2) adds repeated training CV
+and outcome-aware variants. Preserve the task-failure versus constraint-loss
+distinction and train-only fitting. Supervised state features cannot be described
+as label-free; no comparator or B0/B3 definition changes here.
