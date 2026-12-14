@@ -1,0 +1,8 @@
+{
+  "_status": "TEMPLATE: every value is null on purpose. A human must supply each assumption (with its basis) before eval.prepilot_envelope can produce any number. Do not fill with guesses.",
+  "annotation_minutes_per_episode": null,
+  "adjudication_fraction": null,
+  "adjudication_minutes_per_episode": null,
+  "provider_cost_usd_per_episode": null,
+  "episodes_per_provider_configuration": null
+}
