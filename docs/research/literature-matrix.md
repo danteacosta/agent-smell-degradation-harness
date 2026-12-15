@@ -634,7 +634,7 @@ queue; no entry or claim.
 
 Search/read date: 2026-10-06. Deduplicated by arXiv ID/title (not previously in this
 matrix). Read: abstract, methodology (sections II.E–F), RQ1 findings 1–4, and threats to
-validity of the PDF. The 2026-10-06 web search also surfaced AgentForesight (ICML 2026,
+validity of the PDF. The 2026-10-06 web search also surfaced AgentForesight (historical unverified venue label: ICML 2026; corrected in the 2026-12-15 entry,
 online auditing of multi-agent failures; result page only), a strained-coherence blog post
 (vendor/practitioner blog, product intelligence only) and OpenTelemetry GenAI conventions
 (see the 2026-09-30/10-03 entries: still `Development`, repository `semantic-conventions-genai`).
@@ -2345,3 +2345,41 @@ This proves integrity against the supplied receipt, not the receipt's origin,
 independent annotation, semantic validity, frozen design or collection
 authorization. The user must retain the original receipt separately.
 No private Drive content, real labels, provider calls or approvals were added.
+
+
+## 2026-12-15 review — online auditing antecedent and distinct-provider gate
+
+Search date: 2026-12-15. Screened requirements quality/acceptance generation,
+online agent monitoring and provenance, annotation/calibration/grouped inference,
+and observability/product alternatives. Deduplicated by DOI/title/arXiv ID.
+AgentForesight was previously a search-only lead, not a full-text assessment.
+The earlier ICML venue string is retained explicitly as historical/unverified;
+the official NeurIPS catalog now controls the venue attribution.
+Read v3 abstract, formulation, curation, split, experiments, alarm-timing and
+rollback appendices, and limitations.
+
+| Reference / evidence status | Question, data and method | Findings / limitations | Thesis / experiment / product / action | Credibility |
+| --- | --- | --- | --- | --- |
+| Zhang et al., [AgentForesight](https://arxiv.org/html/2605.08715v3), v3, 29 November 2026; NeurIPS 2026 [official listing verified](https://neurips.cc/Downloads/2026) | Prefix auditing; 2,272 trajectory families, grouped 15% holdout; 7B two-stage training, injected errors and LLM-consensus labels. | Improved localization; separate alarm-time and timely-localization analyses. Curated/silver supervision, task-failure construct, per-step cost and family rather than project split limit transfer. | Thesis: generic online warning is prior work. Experiment: distinguish emitted alarm from attributed step; retain independent condition-loss labels and recovered runs. Product: rollback utility needs separate evaluation. Action: narrow novelty, preserve H1/H2 and cohort; adopt no baseline or labels. | 7/10: conference-listed, inspectable curation and matched controls; label construction and external validity remain concerns. |
+
+### Blocker reduced: Unicode aliases could satisfy a distinct-provider count
+
+The readiness audit already trimmed and case-folded provider names, but did not
+apply the compatibility normalization used for reviewer identities. Three
+negative tests demonstrated that compatibility-equivalent spellings counted
+as two providers and incorrectly cleared that prerequisite in an otherwise
+synthetic declaration.
+
+Provider identities now use NFKC, trimming and case folding before deduplication.
+Those three regressions pass, as does a positive control with a distinct
+canonical identifier. All 73 readiness tests pass.
+The real candidate remains no_go with 12 blockers, zero reviewed intents and
+zero qualified providers; its plan hash is unchanged.
+
+This closes only a spelling-based overcount. It does not resolve commercial
+provider aliases, shared infrastructure, organization independence, receipt
+authenticity or actual runtime qualification. Synthetic positive declarations
+remain test controls, not experimental evidence. No provider was called.
+The readiness module is outside the existing freeze inventory, which remains
+unchanged and candidate. Human source/reference review, frozen design decisions
+and authorized qualification of two independently verified providers remain gates.

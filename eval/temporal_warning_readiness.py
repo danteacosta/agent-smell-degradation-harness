@@ -187,7 +187,7 @@ def assess(plan, root):
                 and re.fullmatch('[0-9a-f]{64}', str(c.get('qualification_report_sha256','')))
                 and isinstance(c.get('qualification_report_path'), str) and c['qualification_report_path'].strip()
                 and _qualification_report_matches(c, root)):
-            qualified.add(c['provider'].strip().casefold())
+            qualified.add(unicodedata.normalize('NFKC', c['provider']).strip().casefold())
     if len(qualified) != 2:
         blockers.append('two_distinct_runtime_native_providers_not_qualified')
     for field in ['rubric_frozen','annotation_blinding_verified','independent_annotators_ready',

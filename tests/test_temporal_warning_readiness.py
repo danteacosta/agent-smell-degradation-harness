@@ -126,6 +126,24 @@ def test_live_candidate_is_no_go_not_a_120_episode_gate():
     assert p['historical_launch_gate_reference'].endswith('launch-plan.candidate.json')
 
 
+@pytest.mark.parametrize('alias', ['ＰＲＯＶＩＤＥＲ－Ａ', 'provider-ａ', 'provider-ª'])
+def test_compatibility_provider_aliases_cannot_count_as_two_providers(alias, declared):
+    declared['qualified_provider_configurations'][1]['provider'] = alias
+    report = assess(declared, ROOT)
+    assert report['decision'] == 'no_go'
+    assert report['qualified_distinct_providers'] == 1
+    assert report['blockers'] == ['two_distinct_runtime_native_providers_not_qualified']
+
+
+def test_distinct_provider_survives_compatibility_normalization(declared):
+    declared['qualified_provider_configurations'][1]['provider'] = 'ＰＲＯＶＩＤＥＲ－Ｂ'
+    report = assess(declared, ROOT)
+    assert report['decision'] == 'prerequisites_declared'
+    assert report['qualified_distinct_providers'] == 2
+    assert report['collection_authorized_by_this_report'] is False
+    assert report['confirmatory_eligible'] is False
+
+
 def test_declarations_never_authorize_collection_or_confirmatory_claims(declared):
     r=assess(declared,ROOT)
     assert r['decision']=='prerequisites_declared'

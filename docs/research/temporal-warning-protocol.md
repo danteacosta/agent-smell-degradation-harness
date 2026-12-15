@@ -1792,3 +1792,28 @@ Twenty-six new cases plus the existing affected suite pass (302 tests).
 and outcome-aware variants. Preserve the task-failure versus constraint-loss
 distinction and train-only fitting. Supervised state features cannot be described
 as label-free; no comparator or B0/B3 definition changes here.
+
+
+## 2026-12-15 — provider identity and online-auditing scope
+
+Before counting declared qualified providers, normalize each identity with
+Unicode NFKC, trim outer whitespace and case-fold. Compatibility spellings of
+the same identifier cannot clear the two-provider prerequisite. Preserve truly
+distinct normalized identifiers. Three failing regressions plus one positive
+control now pass; the entire readiness suite passes 73 tests.
+
+This is identifier deduplication, not verification of provider independence.
+Human review must still resolve brand/reseller aliases and shared infrastructure
+and inspect authentic runtime qualification evidence. The live candidate
+continues no_go with zero qualified providers; no fixture declaration grants
+collection authority. The unchanged freeze inventory remains candidate.
+
+### Online warning is an antecedent, not the thesis novelty claim
+
+[AgentForesight v3](https://arxiv.org/html/2605.08715v3) already audits prefixes.
+Alarm emission time differs from attributed error step; localization alone does
+not prove warning timeliness. Use emission clocks for this study's lead time.
+Do not backdate alerts, equate task failure with constraint loss, import silver
+labels or discard recovered runs. Preserve independent labels and the planned
+cohort. Additional endpoints or auditor baselines require human design decisions
+before freezing; no H1/H2 definition changes here.
