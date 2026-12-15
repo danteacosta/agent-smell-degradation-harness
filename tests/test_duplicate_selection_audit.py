@@ -43,3 +43,14 @@ def test_cli_exit_codes(tmp_path):
     bad = _manifest(); bad["duplicate_subset_seed"] = 99
     (tmp_path / "b.json").write_text(json.dumps(bad))
     assert main(["--manifest", str(tmp_path / "b.json"), "--item-ids", str(tmp_path / "ids.json")]) == 1
+
+
+def test_malformed_inputs_are_reported_not_raised():
+    assert audit_selection([], IDS)["errors"] == ["manifest must be a JSON object"]
+    assert audit_selection(_manifest(), None)["errors"] == ["item ids must be a list of strings"]
+    assert audit_selection(_manifest(), "item-000")["errors"] == ["item ids must be a list of strings"]
+    assert audit_selection(_manifest(), [1, 2])["errors"] == ["item ids must be a list of strings"]
+    m = _manifest()
+    m["duplicate_item_ids"] = [["item-000"]]
+    errs = audit_selection(m, IDS)["errors"]
+    assert "duplicate_item_ids must contain only strings" in errs

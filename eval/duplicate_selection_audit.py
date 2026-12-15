@@ -26,7 +26,14 @@ _OUTCOME_TOKENS = re.compile(r"(clean|defect|degrad|label|oracle|loss|lost|posit
 def audit_selection(manifest: Mapping[str, Any], item_ids: Iterable[str]) -> dict[str, list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
-    ids = sorted({str(i) for i in item_ids if str(i)})
+    if not isinstance(manifest, Mapping):
+        return {"errors": ["manifest must be a JSON object"], "warnings": warnings}
+    if isinstance(item_ids, (str, bytes, Mapping)) or not isinstance(item_ids, Iterable):
+        return {"errors": ["item ids must be a list of strings"], "warnings": warnings}
+    raw_ids = list(item_ids)
+    if not all(isinstance(i, str) for i in raw_ids):
+        return {"errors": ["item ids must be a list of strings"], "warnings": warnings}
+    ids = sorted({i for i in raw_ids if i})
     if manifest.get("schema_version") != "annotation-selection/v1":
         errors.append("unsupported schema_version")
     if manifest.get("selection_method") != "seeded_item_id_sampling_before_labels":
@@ -41,6 +48,9 @@ def audit_selection(manifest: Mapping[str, Any], item_ids: Iterable[str]) -> dic
     chosen = manifest.get("duplicate_item_ids")
     if not isinstance(chosen, list):
         errors.append("duplicate_item_ids must be a list")
+        chosen = []
+    elif not all(isinstance(i, str) for i in chosen):
+        errors.append("duplicate_item_ids must contain only strings")
         chosen = []
     if len(set(chosen)) != len(chosen):
         errors.append("duplicate_item_ids contains repeats")
