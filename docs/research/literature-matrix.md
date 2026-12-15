@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1952,3 +1952,13 @@ Drive check: no file matching "Mestrado" was modified after 2026-12-10; "Propost
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 
 **Offline action (template and test, not a literature claim).** `data/prepilot/envelope-assumptions.template.json` lists the five assumptions `eval.prepilot_envelope` requires, all `null`; `test_assumptions_template_lists_every_required_key_and_yields_no_estimate` fails if the template drifts from `REQUIRED` or if an unfilled template ever yields a budget. This prepares the two budget/effort blockers but clears none: the values and the approval remain human acts.
+
+## 2026-12-15 search log (no new scored source) and a duplicate-selection audit hardening
+
+Search date: 2026-12-15. Two standard web searches (requirement omission in LLM/agent code generation; OpenTelemetry GenAI semantic conventions for agents) and two fetches (arXiv abstract page 2607.18886; the OpenTelemetry `semantic-conventions-genai` agent-spans page). Deduplicated: arXiv 2607.18886 (TraceDev, ISSTA 2026 per its arXiv page), 2511.04064, 2604.21505, 2602.02896 and 2505.13360 are already in this matrix and were not re-scored. The OpenTelemetry GenAI agent spans (`invoke_agent`, `invoke_workflow`, `plan`) remain at Development status and define no requirement or goal attributes; this is standards context for implementation decisions, not scientific evidence, and changes nothing in the interoperability notes. No source found that tracks requirement or condition loss across agent pipelines.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) is read-only for this connector (canEdit false); no edit was attempted. The document still reports the 2026-10-28 decisions (QP4 as dissertation axis, H2 retained, ISSTA 2027 target); no newer Drive change was seen.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (code and test, not a literature claim).** `eval.duplicate_selection_audit.audit_selection` raised `TypeError`/`AttributeError` on a non-object manifest, non-list or non-string item ids, or non-string `duplicate_item_ids` entries, instead of returning an error report (the same defect class fixed for the readiness gate and the envelope calculator). It now reports these as errors; `test_malformed_inputs_are_reported_not_raised` fails without the change. This hardens the audit that supports the blocker `duplicate subset is not selected outcome-blind` but clears nothing: the frozen corpus, the seed record and the human flag remain open. The readiness gate stays `no_go` with 23 blockers.
