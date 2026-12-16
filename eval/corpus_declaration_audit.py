@@ -35,12 +35,18 @@ _MANIPULATION_FLAGS = (
 
 
 def audit_corpus_declarations(plan: Mapping[str, Any], manifest: Mapping[str, Any]) -> dict[str, Any]:
+    discrepancies: list[str] = []
+    warnings: list[str] = []
+    if not isinstance(plan, Mapping):
+        discrepancies.append("launch plan is not a JSON object")
+        plan = {}
+    if not isinstance(manifest, Mapping):
+        discrepancies.append("corpus manifest is not a JSON object")
+        manifest = {}
     corpus = plan.get("corpus")
     corpus = corpus if isinstance(corpus, Mapping) else {}
     records = manifest.get("records")
     records = [r for r in records if isinstance(r, Mapping)] if isinstance(records, list) else []
-    discrepancies: list[str] = []
-    warnings: list[str] = []
 
     intent_ids = [str(r.get("source_intent_id", "")).strip() for r in records]
     unique_intents = len({i for i in intent_ids if i})
