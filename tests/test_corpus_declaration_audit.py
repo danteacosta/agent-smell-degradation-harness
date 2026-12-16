@@ -139,3 +139,10 @@ def test_multiple_families_and_many_projects_clear_both_warnings() -> None:
     # 12 distinct projects >= advisory threshold of 10
     warnings = audit_corpus_declarations(PLAN, m)["warnings"]
     assert not any(w.startswith(("few_projects", "single_defect_family")) for w in warnings)
+
+
+def test_non_object_inputs_are_reported_not_raised() -> None:
+    for plan, manifest in ((None, MANIFEST), (PLAN, []), ("x", 5)):
+        report = audit_corpus_declarations(plan, manifest)  # type: ignore[arg-type]
+        assert report["consistent"] is False
+        assert any("is not a JSON object" in d for d in report["discrepancies"])
