@@ -2383,3 +2383,43 @@ remain test controls, not experimental evidence. No provider was called.
 The readiness module is outside the existing freeze inventory, which remains
 unchanged and candidate. Human source/reference review, frozen design decisions
 and authorized qualification of two independently verified providers remain gates.
+
+
+## 2026-12-16 review — traceability input contract and evaluator dependence
+
+Search date: 2026-12-16. Searched requirements smells and LLM-assisted acceptance
+criteria, agent process/failure evaluation, telemetry/provenance, and annotation
+methods. Existing requirements-generation hits were deduplicated; no unchanged
+source is counted as a new reading. The following two sources were absent by
+title/DOI/arXiv ID. Read abstracts, methods, results and limitations, including
+telemetry transfer/label-quality appendices and judge-panel calibration and
+bootstrap assumptions. Product implications below are hypotheses, not validation.
+
+| Reference / year / venue / evidence status | Question; data/sample; method | Main result; limitations/threats | Thesis; experiment; product; concrete action | Credibility (0–10) |
+| --- | --- | --- | --- | --- |
+| M. Y. B. Shamiullah, [Failing Agents Leave Traces: Telemetry Signatures for Multi-Tier Agent Evaluation](https://aclanthology.org/2026.realm-1.56.pdf), 2026, REALM workshop proceedings, pp. 816–831, DOI [10.18653/2026.realm-1.56](https://doi.org/10.18653/2026.realm-1.56); workshop publication, not a main-track paper. | Can operational traces screen failures? 4,671 traces in five domains; test-, API-, finish()- and human-derived labels; group comparisons, corrected tests, logistic classifiers and five-fold CV. | Operational signals have predictive value, with substantial domain dependence; low-effort failures remain invisible. Label heterogeneity, task difficulty, step caps, retrospective whole-trace/artifact features and judge-flagged sampling limit transfer. OR-gate recall trades against false alarms; cross-domain transfer largely reduces to one token signal. | Thesis: generic telemetry detection is antecedent. Experiment: retain operational B0 and require timestamp-admissible prefixes for both B0/B3; never import final patch size or retrospectively computed full-run totals. Product: calibrate triage cost and FPR on the intended stream. Action: add explicit transfer boundary to protocol; no baseline redefinition or labels imported. | 7: proceedings and inspectable methods/benchmark sources; heterogeneous supervision, observational design and limited transfer reduce direct applicability. |
+| Guneet Kohli, [Nine Judges, Two Effective Votes: Correlated Errors Undermine LLM Evaluation Panels](https://arxiv.org/html/2605.29800v1), 2026, arXiv:2605.29800v1, DOI [10.48550/arXiv.2605.29800](https://doi.org/10.48550/arXiv.2605.29800); preprint, no peer-reviewed venue verified. | Does model diversity imply evaluator independence? Nine judges/seven families; 1,000 entropy-stratified items from each of three ChaosNLI datasets with 100 human labels/item, plus RewardBench robustness; error correlations, Kish/eigenvalue effective counts, conditional voting simulations and permutation/bootstrap analyses. | Correlated errors sharply reduce nominal panel independence. Limits: classification/preference constructs, majority-label validity, fixed panel/model snapshot, exchangeability assumptions and item rather than project uncertainty. | Thesis: agreement is not independent validity. Experiment: model votes cannot replace independently blinded human annotation or be counted as extra independent observations. Product: consensus needs separate calibration and escalation evaluation. Action: preserve human label gate and project-cluster inference; adopt no Kish estimator or automated adjudication. | 6: detailed inspectable methods and public input benchmarks, but preprint status, majority-label construct and domain/panel limits constrain transfer. |
+
+### Blocker reduced: malformed constraint lineage digests admitted at checkpoints
+
+Before: the checkpoint contract accepted any 64-character digest and coerced
+non-string values, including a 64-digit integer, into an apparent hash. The
+downstream deployable feature extractor does not validate these digest bytes.
+Five new regression cases reproduced acceptance of malformed values.
+
+Action: require a string and 64 lowercase ASCII hexadecimal characters after
+the existing outer-whitespace normalization. Add 13 public-entry-point cases:
+11 invalid inputs, a genuine SHA-256 positive control and a legacy whitespace
+compatibility control. The affected checkpoint, staged-runtime, atomic-obligation
+and freeze suites pass 60 tests. Refresh only agents/checkpoints.py in the
+candidate freeze inventory; preserve all other hashes and candidate status.
+
+After: malformed digest encodings fail at ingestion. This is syntactic
+traceability hardening, not proof that a well-formed digest matches a real
+requirement, that a provider is authentic, or that a label is correct. Real
+readiness remains no_go with 12 blockers, zero reviewed intents and zero
+qualified providers; the 144-episode engineering plan remains non-confirmatory.
+Next human dependency: independent source/rubric review, frozen collection
+decisions and specifically authorized authentic two-provider qualification.
+No provider calls, collection authority, real labels or private Drive content
+were introduced.

@@ -179,12 +179,15 @@ def _validate_constraint_lineage(value: Any) -> list[dict[str, Any]]:
         if any(key in forbidden for key in entry):
             raise ValueError("constraint lineage cannot contain terminal evidence")
         constraint_id = str(entry["constraint_id"]).strip()
-        digest = str(entry["constraint_sha256"]).strip()
+        if not isinstance(entry["constraint_sha256"], str):
+            raise ValueError("constraint lineage requires a SHA-256 string")
+        digest = entry["constraint_sha256"].strip()
         checks = entry["planned_check_ids"]
         observation_id = str(entry["observation_id"]).strip()
         status = str(entry["status"])
         available_at = str(entry["available_at"])
-        if not constraint_id or constraint_id in seen or len(digest) != 64:
+        if (not constraint_id or constraint_id in seen or len(digest) != 64
+                or any(char not in "0123456789abcdef" for char in digest)):
             raise ValueError("constraint lineage requires unique IDs and SHA-256 hashes")
         if not isinstance(checks, list) or any(not isinstance(item, str) or not item.strip() for item in checks):
             raise ValueError("constraint lineage planned_check_ids must be a list of IDs")

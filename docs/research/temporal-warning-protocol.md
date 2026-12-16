@@ -1817,3 +1817,35 @@ Do not backdate alerts, equate task failure with constraint loss, import silver
 labels or discard recovered runs. Preserve independent labels and the planned
 cohort. Additional endpoints or auditor baselines require human design decisions
 before freezing; no H1/H2 definition changes here.
+
+
+## 2026-12-16 — lineage digest admission and literature transfer boundaries
+
+Constraint-lineage ingestion requires a SHA-256 string with 64 lowercase ASCII
+hexadecimal characters. Existing outer-whitespace normalization is retained;
+non-string coercion and non-hexadecimal encodings are rejected. This validates
+encoding only: actual requirement/hash correspondence and runtime provenance
+still need independent qualification. Thirteen new contract cases and the
+affected runtime/atomic-obligation/freeze suites pass 60 tests. Only the changed
+checkpoint module's candidate-freeze digest is refreshed; no freeze is approved.
+
+### Operational detection and judge consensus do not establish H2
+
+[Shamiullah, REALM 2026 workshop](https://doi.org/10.18653/2026.realm-1.56)
+demonstrates operational telemetry as a failure-screening antecedent. Its
+whole-trace/artifact-derived features do not establish pre-T4 availability or
+condition-loss detection. Preserve operational B0; admit only measurements
+available by the same prefix cutoff in B0/B3, excluding final artifact size and
+future full-run totals. Retrospective results cannot serve as early-warning
+validation. Domain-dependent signals and OR-gate false alarms motivate explicit
+calibration and operational triage evaluation, not an automatic product claim.
+
+[Kohli, arXiv:2605.29800v1](https://arxiv.org/html/2605.29800v1), a preprint
+without a verified peer-reviewed venue, reports correlated errors across model
+judges. Do not treat model count, provider diversity or consensus as evidence
+of independent labels. Keep independent blinded human annotation and project
+clustering; neither model votes nor repeated judgments increase the number of
+independent projects. No automated adjudication, Kish estimator, new endpoint
+or comparator is adopted. Such changes require a human methodological decision
+before freezing. The full assessments and credibility ratings are recorded in
+the existing literature matrix under 2026-12-16.
