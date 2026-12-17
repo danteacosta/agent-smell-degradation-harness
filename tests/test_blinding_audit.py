@@ -44,3 +44,22 @@ def test_cli_exit_codes(tmp_path, capsys):
     bad = tmp_path / "bad.json"
     bad.write_text(json.dumps(tasks), encoding="utf-8")
     assert main(["--packets", str(bad)]) == 1
+
+
+def test_non_string_item_ids_are_errors_not_coerced():
+    good = {"item_id": "a1", "presented_text": "The system shall log out idle users."}
+    for bad in (5, ["x"], {"k": 1}, True):
+        report = audit_packets([{**good, "item_id": bad}])
+        assert any("item_id is not a string" in e for e in report["errors"]), bad
+    # None must not be stringified into the valid-looking id "None".
+    report = audit_packets([{**good, "item_id": None}, {**good, "item_id": None}])
+    assert any("has no item_id" in e for e in report["errors"])
+    assert not any("duplicate" in e for e in report["errors"])
+
+
+def test_cli_reports_unreadable_packets_instead_of_raising(tmp_path, capsys):
+    bad = tmp_path / "packets.json"
+    bad.write_text("{not json", encoding="utf-8")
+    assert main(["--packets", str(bad)]) == 1
+    assert "not valid JSON" in capsys.readouterr().out
+    assert main(["--packets", str(tmp_path / "missing.json")]) == 1

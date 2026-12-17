@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1974,3 +1974,13 @@ Search and reading date: 2026-12-16. Three standard web searches (requirement sm
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material. The paper contradicts no current decision and is not evidence for or against H2.
 
 **Offline action (code and test, not a literature claim).** `eval.corpus_declaration_audit.audit_corpus_declarations` raised `AttributeError` when the launch plan or manifest was not a JSON object (the defect class already fixed for the readiness gate, the envelope calculator and the duplicate-selection audit). It now reports `launch plan is not a JSON object` / `corpus manifest is not a JSON object` as discrepancies; `test_non_object_inputs_are_reported_not_raised` fails without the change. This clears no blocker: the frozen corpus, rubric, annotators and two qualified providers remain open and the readiness gate stays `no_go`.
+
+## 2026-12-17 search log (no new scored source) and a blinding-audit hardening
+
+Search date: 2026-12-17. Two standard web searches (requirement omission and acceptance criteria in LLM code generation; coding-agent trajectory early warning and requirement violation). Deduplicated by arXiv ID: 2507.20439, 2505.13360, 2602.02896, 2604.11641, 2603.00822, 2606.07889, 2605.27690 and 2601.22136 (StepShield) are already in this matrix and were not re-scored; 2507.07548 (developer practices in LLM-assisted requirements-to-code) and 2503.20197 (code robustness preliminary study) were seen in result lists only, not opened and not scored. No source found that traces a lost requirement condition back to its source step.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) is read-only for this connector (canEdit false); no edit was attempted and no newer change to the thesis documents was seen (the 2026-12-09 editorial PDF/PPTX exports remain uncompared). Pull requests #266-#281 are stacked, open and unmerged; main still ends at 2026-10-25, so this branch stacks on #281.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (code and tests, not a literature claim).** `eval.blinding_audit.audit_packets` coerced `item_id` with `str()`, so a `null` id became the valid-looking id `"None"` (two null ids were reported as duplicates rather than missing) and `5` and `"5"` collided; and the CLI raised a traceback on unreadable or invalid JSON instead of failing closed. Non-string ids are now errors, null/blank ids are reported as missing, and the CLI exits 1 with an error report. `test_non_string_item_ids_are_errors_not_coerced` and `test_cli_reports_unreadable_packets_instead_of_raising` fail without the change. This hardens the check behind the blocker `annotation blinding has not been verified` but clears nothing: built packets, the frozen rubric and annotators remain open, and the readiness gate stays `no_go` with 23 blockers.
