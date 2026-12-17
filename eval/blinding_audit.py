@@ -53,9 +53,12 @@ def audit_packets(packets: Iterable[Mapping[str, Any]]) -> dict[str, list[str]]:
         if not isinstance(packet, Mapping):
             errors.append(f"packet {position} is not an object")
             continue
-        item_id = str(packet.get("item_id", ""))
+        raw_id = packet.get("item_id", "")
+        item_id = raw_id.strip() if isinstance(raw_id, str) else ""
         tag = item_id or f"#{position}"
-        if not item_id:
+        if not isinstance(raw_id, str) and "item_id" in packet and raw_id is not None:
+            errors.append(f"packet {position} item_id is not a string")
+        elif not item_id:
             errors.append(f"packet {position} has no item_id")
         elif item_id in seen:
             errors.append(f"duplicate item_id {item_id!r}")
@@ -88,7 +91,13 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--packets", type=Path, required=True, help="JSON list or JSONL of annotator packets")
     args = p.parse_args(argv)
-    report = audit_packets(_load(args.packets))
+    try:
+        rows = _load(args.packets)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        report = {"errors": [f"packets file is unreadable or not valid JSON: {type(exc).__name__}"], "warnings": []}
+        print(json.dumps(report, indent=2))
+        return 1
+    report = audit_packets(rows)
     print(json.dumps(report, indent=2))
     return 1 if report["errors"] else 0
 
