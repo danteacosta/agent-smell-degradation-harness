@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+from numbers import Real
 from typing import Any, Mapping, Sequence
 
 from protocol.metrics import average_precision
@@ -18,6 +20,20 @@ def _validate(scores: Sequence[float], labels: Sequence[int], *, split: str) -> 
         raise CalibrationError(f"{split} group is empty")
     if not all(label in (0, 1) for label in labels):
         raise CalibrationError(f"{split} labels must be binary")
+    # A NaN score silently compares False against every threshold (counted as a
+    # negative prediction) and an inf/bool score is not a calibrated score; fail
+    # closed instead of fitting or evaluating a threshold on such input.
+    if not all(_is_finite_number(score) for score in scores):
+        raise CalibrationError(f"{split} scores must be finite real numbers")
+
+
+def _is_finite_number(value: object) -> bool:
+    return isinstance(value, Real) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _validate_threshold(threshold: object) -> None:
+    if not _is_finite_number(threshold):
+        raise CalibrationError("threshold must be a finite real number")
 
 
 def _predictions(scores: Sequence[float], threshold: float) -> list[int]:
@@ -111,6 +127,7 @@ def evaluate_threshold(
     """Evaluate a frozen threshold on a held-out group."""
 
     _validate(scores, labels, split=split)
+    _validate_threshold(threshold)
     tp, fp, tn, fn = _confusion(scores, labels, threshold)
     positives = tp + fn
     negatives = fp + tn
