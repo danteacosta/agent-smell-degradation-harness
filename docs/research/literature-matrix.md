@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1984,3 +1984,13 @@ Drive check: "Proposta de Mestrado" (modified 2026-10-28) is read-only for this 
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 
 **Offline action (code and tests, not a literature claim).** `eval.blinding_audit.audit_packets` coerced `item_id` with `str()`, so a `null` id became the valid-looking id `"None"` (two null ids were reported as duplicates rather than missing) and `5` and `"5"` collided; and the CLI raised a traceback on unreadable or invalid JSON instead of failing closed. Non-string ids are now errors, null/blank ids are reported as missing, and the CLI exits 1 with an error report. `test_non_string_item_ids_are_errors_not_coerced` and `test_cli_reports_unreadable_packets_instead_of_raising` fail without the change. This hardens the check behind the blocker `annotation blinding has not been verified` but clears nothing: built packets, the frozen rubric and annotators remain open, and the readiness gate stays `no_go` with 23 blockers.
+
+## 2026-12-18 search log (no new scored source) and a calibration-input hardening
+
+Search date: 2026-12-18. Two standard web searches (requirement smells and LLM acceptance-criteria generation; provenance traces and requirement-loss detection in agents). Deduplicated by arXiv ID: 2609.29208 (Villamizar et al., PROFES 2026), 2606.25550, 2607.01980, 2611.07772, 2508.20744 and 2607.01236 are already in this matrix and were not re-scored; the abstract page of 2609.29208 was re-read and adds nothing beyond the existing entry. No source found that combines requirement smells, acceptance-criteria generation and temporal provenance.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) is read-only for this connector (canEdit false); no edit was attempted. Pull requests #266-#282 remain stacked, open and unmerged; this branch stacks on #282.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (code and tests, not a literature claim).** `eval.calibration` validated only that labels were binary. A NaN score silently compared `False` against every threshold (counted as a negative prediction), an infinite or boolean score was accepted, and `evaluate_threshold` accepted a NaN threshold and reported zero alerts. These are the inputs behind the calibration-only threshold and the PR-AUC/FPR/recall reporting of H2. `fit_threshold`, `select_family` and `evaluate_threshold` now raise `CalibrationError` for non-finite, boolean or non-numeric scores and for a non-finite threshold; finite inputs behave as before (`tests/test_calibration_nonfinite.py`, 11 of the 12 new cases fail without the change; the remaining case pins unchanged behaviour). This clears no blocker: the frozen corpus, rubric, annotators and two qualified providers remain open and the readiness gate stays `no_go`.
