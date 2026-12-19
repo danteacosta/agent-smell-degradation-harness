@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -1994,3 +1994,13 @@ Drive check: "Proposta de Mestrado" (modified 2026-10-28) is read-only for this 
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 
 **Offline action (code and tests, not a literature claim).** `eval.calibration` validated only that labels were binary. A NaN score silently compared `False` against every threshold (counted as a negative prediction), an infinite or boolean score was accepted, and `evaluate_threshold` accepted a NaN threshold and reported zero alerts. These are the inputs behind the calibration-only threshold and the PR-AUC/FPR/recall reporting of H2. `fit_threshold`, `select_family` and `evaluate_threshold` now raise `CalibrationError` for non-finite, boolean or non-numeric scores and for a non-finite threshold; finite inputs behave as before (`tests/test_calibration_nonfinite.py`, 10 of the 11 new cases fail without the change; the remaining case pins unchanged behaviour). This clears no blocker: the frozen corpus, rubric, annotators and two qualified providers remain open and the readiness gate stays `no_go`.
+
+## 2026-12-19 search log (no new scored source) and a ranking-metric input hardening
+
+Search date: 2026-12-19. Two standard web searches (requirement smells and LLM acceptance-criteria generation; provenance traces and requirement-loss detection in coding agents). Deduplicated by arXiv ID: 2501.04810, 2606.25550, 2609.29208, 2611.07772, 2605.06445, 2603.00822 and 2603.03456 are already in this matrix and were not re-scored; 2603.17104 appeared only as a search-result link and was not read. No December 2026 source matching the provenance/early-detection query was found.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) is read-only for this connector (canEdit false); no edit was attempted and no newer change to the thesis documents was seen (the 2026-12-09 editorial PDF/PPTX exports remain uncompared). Pull requests #266-#283 remain stacked, open and unmerged; this branch stacks on #283.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (code and tests, not a literature claim).** `protocol.metrics.average_precision` (the PR-AUC primitive shared by the confirmatory report and family selection) coerced scores with `float()`, so a boolean or a numeric string such as `"0.5"` was silently accepted as a ranking score. It now rejects boolean, string and `None` scores with `ValueError`, matching the input contract already enforced by `eval.calibration`. Tests: three new parametrized cases in `tests/test_average_precision_contract.py`; this file plus calibration, confirmatory report/analysis and matrix-integrity tests pass (51 passed).

@@ -22,7 +22,7 @@ def test_mixed_thresholds_use_whole_tie_groups():
 
 @pytest.mark.parametrize('scores, labels', [
     ([1], [1, 0]), ([1, 2], [1]), ([float('nan')], [1]),
-    ([float('inf')], [0]), ([1], [2]), ([1], [-1]), ([1], ['1']),
+    ([float('inf')], [0]), ([True, False], [1, 0]), (['0.5', '0.1'], [1, 0]), ([None], [1]), ([1], [2]), ([1], [-1]), ([1], ['1']),
 ])
 def test_invalid_metric_inputs_are_rejected(scores, labels):
     with pytest.raises(ValueError):
