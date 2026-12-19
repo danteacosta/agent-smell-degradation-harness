@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from itertools import groupby
+from numbers import Real
 
 
 def average_precision(scores: Sequence[float], labels: Sequence[int]) -> float:
@@ -16,6 +17,10 @@ def average_precision(scores: Sequence[float], labels: Sequence[int]) -> float:
         raise ValueError("scores and labels must have equal length")
     if any(label not in (0, 1) for label in labels):
         raise ValueError("labels must be binary (0 or 1)")
+    # float() would silently coerce "0.5" or True into a score; a calibrated
+    # ranking score must already be a real, non-boolean, finite number.
+    if any(isinstance(score, bool) or not isinstance(score, Real) for score in scores):
+        raise ValueError("scores must be finite real numbers (no bool or string)")
     try:
         numeric_scores = [float(score) for score in scores]
     except (TypeError, ValueError, OverflowError) as exc:
