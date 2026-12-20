@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -2004,3 +2004,13 @@ Drive check: "Proposta de Mestrado" (modified 2026-10-28) is read-only for this 
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 
 **Offline action (code and tests, not a literature claim).** `protocol.metrics.average_precision` (the PR-AUC primitive shared by the confirmatory report and family selection) coerced scores with `float()`, so a boolean or a numeric string such as `"0.5"` was silently accepted as a ranking score. It now rejects boolean, string and `None` scores with `ValueError`, matching the input contract already enforced by `eval.calibration`. Tests: three new parametrized cases in `tests/test_average_precision_contract.py`; this file plus calibration, confirmatory report/analysis and matrix-integrity tests pass (51 passed).
+
+## 2026-12-20 search log (no new scored source) and a paired-inference input hardening
+
+Search date: 2026-12-20. One standard web search (requirement omission, provenance and early detection of requirement loss in coding agents) and one arXiv abstract-page fetch. Deduplicated by arXiv ID: 2607.18886 (TraceDev, ISSTA 2026), 2511.04064, 2507.20439 and 2603.00822 are already in this matrix and were not re-scored; arXiv 2610.01664 (LLM-generated-code detector obsolescence) appeared in the results but is off-topic for requirement loss and was not read. Two practitioner posts (DEV Community) surfaced and are product-intelligence only, not scientific evidence. No new December 2026 source matching the provenance/early-detection query was found.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) remains read-only for this connector (canEdit false); no edit was attempted. Newer files seen: the 2026-12-09 editorial PDF/PPTX exports, still uncompared with the proposal. Pull requests #266-#284 remain stacked, open and unmerged; this branch stacks on #284.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (code and tests, not a literature claim).** `protocol.paired_stats` is the H1a inference path (clustered bootstrap, sign-flip randomization). It coerced inputs with `float()`, so a NaN delta made every randomization comparison false and `paired_permutation_pvalue` returned the smallest attainable p-value (about 0.0002 for 5000 permutations) instead of failing, and an infinite value produced a NaN or infinite interval. `bootstrap_ci`, `clustered_bootstrap_ci` and `paired_permutation_pvalue` now raise `ValueError` for NaN, infinite, boolean, string and `None` values; finite inputs behave as before (`tests/test_paired_stats_finite_inputs.py`, 24 cases plus one unchanged-behaviour case; the 24 rejection cases fail without the change). Targeted suites (paired, superiority, confirmatory, analysis, temporal, h2, bootstrap, matrix integrity) pass: 367 passed, 2 skipped. Pre-existing and unrelated: `tests/test_addressed_comparison_cli.py::test_missing_observations_return_nonzero_without_hiding_report` fails on the parent branch as well (KeyError); not investigated today. This clears no blocker: the frozen corpus, rubric, annotators and two qualified providers remain open and the readiness gate stays `no_go`.
