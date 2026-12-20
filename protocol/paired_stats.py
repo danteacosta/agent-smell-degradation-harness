@@ -1,8 +1,21 @@
 from __future__ import annotations
 
+import math
 import random
 from collections.abc import Mapping, Sequence
+from numbers import Real
 from typing import Any
+
+
+def _finite(value: Any) -> float:
+    """Return a finite real number; reject bool, strings, NaN and infinity.
+
+    A NaN delta makes every randomization comparison false, which would report
+    the smallest attainable p-value as if it were strong evidence.
+    """
+    if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(float(value)):
+        raise ValueError(f"paired statistics require finite real numbers, got {value!r}")
+    return float(value)
 
 
 def paired_proportion_diff(clean_pass_rate: float, smelly_pass_rate: float) -> float:
@@ -34,6 +47,7 @@ def bootstrap_ci(
     seed: int = 0,
 ) -> tuple[float, float]:
     """Simple percentile bootstrap CI for the mean of values."""
+    values = [_finite(value) for value in values]
     if not values:
         return (0.0, 0.0)
 
@@ -50,7 +64,7 @@ def bootstrap_ci(
 def _cluster_means(values: Mapping[str, Sequence[float]]) -> list[float]:
     means: list[float] = []
     for cluster_id in sorted(values):
-        cluster = [float(value) for value in values[cluster_id]]
+        cluster = [_finite(value) for value in values[cluster_id]]
         if cluster:
             means.append(sum(cluster) / len(cluster))
     return means
@@ -99,12 +113,12 @@ def paired_permutation_pvalue(
         # randomization.  Otherwise an intent with five replications would
         # receive five times the weight of an intent with one replication.
         ordered = [
-            sum(float(value) for value in deltas[key]) / len(deltas[key])
+            sum(_finite(value) for value in deltas[key]) / len(deltas[key])
             for key in sorted(deltas)
             if deltas[key]
         ]
     else:
-        ordered = [float(value) for value in deltas]
+        ordered = [_finite(value) for value in deltas]
     if not ordered:
         return 1.0
     observed = abs(sum(ordered) / len(ordered))
