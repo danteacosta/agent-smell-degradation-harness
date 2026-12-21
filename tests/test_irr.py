@@ -235,3 +235,15 @@ def test_primary_irr_policy_rejects_post_hoc_measurement_level_choice():
     }
     with pytest.raises(ValueError, match="level_of_measurement"):
         validate_primary_irr_policy(ambiguous)
+
+
+def test_compare_annotations_discloses_episodes_labelled_by_one_annotator(tmp_path):
+    header = "episode_id,mode,severity\n"
+    a = tmp_path / "a.csv"
+    b = tmp_path / "b.csv"
+    a.write_text(header + "e1,m,low\ne2,n,low\ne3,m,low\n", encoding="utf-8")
+    b.write_text(header + "e1,m,low\ne2,n,high\ne4,m,low\n", encoding="utf-8")
+    result = compare_annotations(a, b)
+    assert result["n_items"] == 2
+    assert result["n_only_a"] == 1 and result["n_only_b"] == 1
+    assert result["unmatched_episode_ids"] == ["e3", "e4"]

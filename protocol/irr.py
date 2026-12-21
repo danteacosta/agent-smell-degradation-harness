@@ -74,8 +74,13 @@ def compare_annotations(
     severities_a = [by_id_a[eid]["severity"] for eid in common_ids]
     severities_b = [by_id_b[eid]["severity"] for eid in common_ids]
 
+    # Episodes labelled by only one annotator are excluded from agreement; they
+    # are disclosed so partial overlap cannot silently shrink the IRR sample.
     return {
         "n_items": len(common_ids),
+        "n_only_a": len(set(by_id_a) - set(by_id_b)),
+        "n_only_b": len(set(by_id_b) - set(by_id_a)),
+        "unmatched_episode_ids": sorted(set(by_id_a) ^ set(by_id_b)),
         "mode_kappa": cohens_kappa(modes_a, modes_b),
         "mode_agreement": percent_agreement(modes_a, modes_b),
         "severity_kappa": cohens_kappa(severities_a, severities_b),
