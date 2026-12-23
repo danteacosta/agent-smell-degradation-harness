@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -2037,3 +2037,15 @@ Search and reading date: 2026-12-22. One standard web search (requirement omissi
 Decision impact: none on H1/H2, B0/B3, estimands or frozen material. Neither source contradicts a current decision. No Drive artifact was changed.
 
 **Human decision still open (timeline).** The proposal (section 13) records ISSTA 2027 as the target with the mandatory abstract due 8 January 2027, 17 days from this entry. The readiness gate remains `no_go` (frozen corpus, rubric, annotators, two qualified providers and provider authorization are open), so a prospective confirmatory result before that deadline is not supported by the repository state; whether to submit an abstract on exploratory evidence or move to the alternatives recorded in section 13 is a decision for the author and advisor (see decision 12 in the earlier timeline entry).
+
+## 2026-12-23 search log (no new scored source) and an empty-overlap guard in annotation agreement
+
+Search date: 2026-12-23. One standard web search (requirement omission, acceptance criteria and provenance-based early detection in coding agents). Deduplicated by arXiv ID: 2511.04064, 2607.18886, 2505.13360 and 2605.30314 are already in this matrix or were previously triaged and were not re-scored; arXiv 2610.31854 (SWE-Clar), 2611.03551 and 2606.26300 appeared only as search-result snippets and were not read, so they are not scored. No December 2026 source combining requirement smells, acceptance-criteria generation and temporal provenance was found.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) remains read-only for this connector (canEdit false); no edit was attempted. No thesis artifact in the roots changed since the last entry. Pull requests #258-#287 remain stacked, open and unmerged; this branch stacks on #287.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (code and tests, not a literature claim).** `protocol.irr.compare_annotations` returned `0.0` kappa and agreement when the two annotators shared no `episode_id`, because `percent_agreement` and `cohens_kappa` return 0.0 on empty input; that reads as total disagreement rather than "undefined". It now raises `ValueError`. Test: `test_compare_annotations_rejects_disjoint_episode_sets`. Verified: `pytest tests/test_irr.py tests/test_literature_matrix_integrity.py tests/test_pre_experiment_acceptance.py` (52 passed; the ARP sibling package had to be installed with `pip install -e ../agent-reliability-protocol`).
+
+**Human decision still open (timeline).** The ISSTA 2027 mandatory abstract is due 8 January 2027 (16 days); the readiness gate remains `no_go`. Submitting on exploratory evidence versus the section 13 alternatives is a decision for the author and advisor (decision 12).

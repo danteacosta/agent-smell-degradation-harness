@@ -247,3 +247,15 @@ def test_compare_annotations_discloses_episodes_labelled_by_one_annotator(tmp_pa
     assert result["n_items"] == 2
     assert result["n_only_a"] == 1 and result["n_only_b"] == 1
     assert result["unmatched_episode_ids"] == ["e3", "e4"]
+
+
+def test_compare_annotations_rejects_disjoint_episode_sets(tmp_path):
+    header = "episode_id,annotator_id,mode,severity\n"
+    a = tmp_path / "a.csv"
+    b = tmp_path / "b.csv"
+    a.write_text(header + "e1,a,omission,1\n")
+    b.write_text(header + "e2,b,omission,1\n")
+    import pytest
+
+    with pytest.raises(ValueError, match="share no episode_id"):
+        compare_annotations(a, b)
