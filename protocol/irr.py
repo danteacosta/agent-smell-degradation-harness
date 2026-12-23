@@ -68,6 +68,10 @@ def compare_annotations(
     by_id_a = {row["episode_id"]: row for row in ann_a}
     by_id_b = {row["episode_id"]: row for row in ann_b}
     common_ids = sorted(set(by_id_a) & set(by_id_b))
+    if not common_ids:
+        # percent_agreement/cohens_kappa return 0.0 on empty input, which would
+        # read as total disagreement rather than "no shared episodes".
+        raise ValueError("annotation files share no episode_id; agreement is undefined")
 
     modes_a = [by_id_a[eid]["mode"] for eid in common_ids]
     modes_b = [by_id_b[eid]["mode"] for eid in common_ids]
