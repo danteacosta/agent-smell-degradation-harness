@@ -1849,3 +1849,38 @@ independent projects. No automated adjudication, Kish estimator, new endpoint
 or comparator is adopted. Such changes require a human methodological decision
 before freezing. The full assessments and credibility ratings are recorded in
 the existing literature matrix under 2026-12-16.
+
+
+## 2026-12-23 — nested context events must respect the T3 cutoff
+
+Pre-final checkpoint context events may name only T1, T2 or T3. At complete
+AgentExecution validation, every such event must end at or before the enclosing
+tool.completed end time. If an episode not_before boundary is provided, the
+event must also start at or after it. Bounds are inclusive and compared as
+timezone-aware instants, not timestamp strings. Context preparation may precede
+the first provider call, so that call is not used as an inferred episode start.
+Legacy executions with no context events retain their existing behavior.
+
+Eight regressions reproduced admission of inconsistent records before this
+change; all 13 new cases and the affected suites pass 76 tests. Refresh only
+the checkpoint module's digest in the candidate freeze inventory. Neither
+admission checks nor synthetic replay qualify a real provider or authorize
+collection. These checks cannot authenticate clocks, establish complete capture
+or certify stage-specific causal ordering. Rejected records remain apparatus/
+admission failures for review, not scientific condition-loss labels.
+
+### Harness scoring is not prospective semantic-loss evidence
+
+[Trial by Trace, arXiv:2610.32285v1](https://arxiv.org/pdf/2610.32285v1)
+is a preprint distinguishing task outcomes, harness-criterion verdicts,
+candidate mechanism links and validated propagation. Its selected-run matrix,
+outcome-conditioned treatment of not-exercised criteria and retrospective
+semantic scoring cannot supply independent labels or pre-T4 features here.
+In particular, terminal Agent success must not determine a T1–T3 feature;
+an unsupported evidence selector does not establish observed semantic loss;
+a co-occurring or activated candidate link does not establish causality.
+Keep raw evidence, measurement/admission status and independently blinded
+condition-loss labels distinct. Preserve repeated runs and their original
+identities; do not report a recovery-selected archive as stochastic replication.
+No score, label source, comparator, endpoint, H1/H2 definition or primary task
+is changed. The existing matrix records the assessment and remaining limits.

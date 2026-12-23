@@ -236,6 +236,8 @@ def _validate_context_management(value: Any) -> list[dict[str, Any]]:
             raise ValueError("context-management event has an unsupported schema version")
         event_id = str(entry["event_id"]).strip()
         stage = str(entry["stage"]).strip()
+        if stage not in {"T1", "T2", "T3"}:
+            raise ValueError("pre-final context events must belong to T1, T2 or T3")
         operation = str(entry["operation"]).strip()
         trigger = str(entry["trigger"]).strip()
         checkpoint_id = str(entry["checkpoint_id"]).strip()
@@ -304,6 +306,7 @@ def validate_agent_execution(
         previous_end = datetime.fromisoformat(not_before)
         if previous_end.tzinfo is None:
             raise ValueError("not_before timestamp must include a timezone")
+    episode_start = previous_end
     section_by_checkpoint = {
         "interpretation.completed": "interpretation",
         "plan.completed": "plan",
@@ -338,6 +341,13 @@ def validate_agent_execution(
                 require_constraint_lineage=require_constraint_lineage,
                 require_atomic_obligations=require_atomic_obligations,
             )[section]
+            if section == "execution":
+                for event in payload["context_management"]:
+                    context_start = datetime.fromisoformat(event["started_at"])
+                    context_end = datetime.fromisoformat(event["ended_at"])
+                    if (context_end > ended_at
+                            or (episode_start is not None and context_start < episode_start)):
+                        raise ValueError("pre-final context event lies outside the episode/T3 boundary")
         normalized.append(
             CheckpointObservation(
                 observation.checkpoint,

@@ -2423,3 +2423,57 @@ Next human dependency: independent source/rubric review, frozen collection
 decisions and specifically authorized authentic two-provider qualification.
 No provider calls, collection authority, real labels or private Drive content
 were introduced.
+
+
+## 2026-12-23 review — context-event cutoff and harness-evidence boundaries
+
+Search date: 2026-12-23. Searched requirements smells/downstream generation,
+acceptance-criteria validation, agent process evaluation and failure attribution,
+provenance/context handling, and evaluation methods. Compared titles, DOI and
+arXiv IDs with this matrix. The acceptance-validation prototype was already
+assessed and is not counted again. PROFES's official program now confirms the
+previously screened requirement-smells paper in its research-paper track
+(2 December); no new final-paper result or effect estimate is inferred from
+that program abstract. The new full-text assessment is below.
+
+| Reference / year / venue / evidence status | Question; data/sample; method | Main result; limitations/threats | Thesis; experiment; product; concrete action | Credibility (0–10) |
+| --- | --- | --- | --- | --- |
+| TraceLite AI (Cao et al. in arXiv metadata), [Trial by Trace: Benchmarking AI Agent Harnesses for Reliability and Failure Attribution](https://arxiv.org/pdf/2610.32285v1), 2026, arXiv:2610.32285v1, 23 October; preprint, no peer-reviewed venue verified. | How can harness obligations be evaluated separately from task success? 95 targeted tasks, four harnesses, nine model configurations, 3,420 selected executions; native-trace normalization, criterion-specific evidence selectors, deterministic checks, semantic judging and predeclared candidate links. Read abstract, boundary/admission/scoring methods, selected-run protocol, results and PDF Sections 5.7/6.1; HTML conversion truncates after Section 5.3. | Task success and harness-criterion satisfaction diverge. One selected execution per cell includes recovery replacements; no within-cell repeatability estimate. Task/configuration/judge budgets vary; coverage is uneven. Not-exercised semantic harness criteria are resolved using terminal Agent outcomes, so layers are not independent. Missing selector evidence is scored as unsupported, not a confirmed defect. Candidate-link precision and judge agreement are not established. | Thesis: harness evidence is an antecedent, not condition-loss/H2 validation. Experiment: keep apparatus admission, temporal admissibility and blinded scientific labels separate; never use outcome-conditioned harness scores as T1–T3 features. Product: evidence-linked diagnosis is an adjacent workflow, with causal and usability claims still untested here. Action: explicit protocol boundary and offline cutoff regression; import no corpus, labels, score or attribution taxonomy. | 6: inspectable benchmark contracts, public code/data links and explicit evidence boundaries; preprint, selected rather than repeated cells, semantic-judge dependence and unvalidated attribution constrain credibility and transfer. |
+
+Official venue update retained separately from effect claims:
+[Villamizar et al., PROFES 2026 research-paper program](https://conf.researchr.org/details/profes-2026/profes-2026-Research-Papers/22/On-the-Impact-of-Requirement-Smells-in-LLM-Based-Code-Generation).
+This updates venue metadata only; the existing full-text assessment remains
+the source of method/result limitations.
+
+### Blocker reduced: context events could cross the pre-final boundary
+
+Before: context events had internally valid, timezone-aware timestamps, but the
+checkpoint validator accepted terminal stage names and events ending after the
+enclosing T3 tool completion. A supplied episode-start boundary was not applied
+to nested context events. Eight failing regression cases reproduced admission
+of these inconsistent records; this is not evidence of historical collected
+leakage.
+
+Action: allow only T1/T2/T3 context stages in pre-final checkpoint payloads.
+When validating the complete AgentExecution, require each normalized context
+event to end no later than its enclosing tool.completed timestamp and, when
+not_before is supplied, to start no earlier than that episode boundary.
+Comparisons use timezone-aware instants and inclusive bounds. Do not infer a
+lower boundary from the first provider call: legitimate context preparation
+starts before that call.
+
+Verification: 13 new cases cover eight rejections and five positive controls
+(inclusive bounds, timezone equivalence, unchanged inputs and absent legacy
+events). The affected context/checkpoint, staged-runtime, atomic-obligation
+and candidate-freeze suites pass 76 tests. Only agents/checkpoints.py changes
+in the freeze inventory; status remains candidate.
+
+After: these demonstrably out-of-window/terminal-stage records fail admission.
+This checks supplied clocks and stage metadata, not clock authenticity, complete
+capture, per-stage context causality or the absence of semantic leakage hidden
+inside otherwise admissible fields. Rejected evidence must not become a
+condition-loss label. Genuine collector qualification remains a human-reviewed
+gate. The real engineering candidate still returns no_go with 12 blockers,
+zero reviewed intents and zero qualified providers; no provider was called.
+Next dependency: authentic runtime/collector qualification after independent
+source/rubric review and explicit bounded runtime authorization.
