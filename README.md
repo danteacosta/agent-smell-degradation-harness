@@ -1,5 +1,9 @@
 # Agent Smell Degradation Harness
 
+**Current thesis direction (December 2026):** requirement smells in agent skills. Start with the
+[skill-smells guide](docs/skill-smells/README.md) and the
+[draft confirmatory protocol](docs/skill-smells/protocol.md). The web-application study below is earlier, separate evidence.
+
 **Research snapshot, 2026-10-05:** the [confirmatory-frame screening](docs/research/2026-10-05-confirmatory-screening-results.md) is complete: 367 candidates, 162 provisionally eligible, eight projects. These are screening decisions, not new E2E observations. Frame/design approval, independent mapping audit, frozen selection and qualified browser oracles remain pending. The [46-case A/B/C result](docs/research/2026-10-04-selected46-results.md) and [17-case historical result](docs/research/2026-10-05-historical-arm-results.md) remain separate exploratory evidence.
 
 

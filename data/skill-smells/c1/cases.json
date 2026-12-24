@@ -1,0 +1,835 @@
+{
+ "schema": "skill-smells/c1/v3",
+ "status": "candidate: two human readers pending",
+ "archive_sha256": "7f6abfa0436ea02e174eeb8ac86483e8e88ccebf557438c118881516707617f5",
+ "frame": {
+  "seed": "skill-smells-frame-20261224",
+  "rule_lines": {
+   "maximum": 324,
+   "inclusive": 171,
+   "minimum": 208,
+   "top_n": 38,
+   "dedup_key": 20,
+   "sort_direction": 25
+  },
+  "skills": {
+   "maximum": 267,
+   "minimum": 156,
+   "dedup_key": 17,
+   "top_n": 37,
+   "inclusive": 128,
+   "sort_direction": 21
+  },
+  "excluded_before_sampling": "pilot skills, all 61 follow-up skills, duplicate files, files over 60 kB, code fences, headings and tables",
+  "screening": "Candidates were read in shuffled order by Claude before any run. Skipped: rule stated elsewhere in the file, range instead of one number, fact about a tool rather than an instruction, or triage finding. Antigravity then audited every case against its full file."
+ },
+ "cases": [
+  {
+   "case": "C01",
+   "operator": "sort_direction",
+   "frame_rank": 1,
+   "member": "skills/00e63b1e8860404e42b22f9b58af518a8ab257eb/SKILL.md",
+   "line": 100,
+   "source_sha256": "082d64eb5de67e51ab2ab592d70b731ab22018ad336b8779c54987bd3b79cc12",
+   "edit": {
+    "clean": " in ascending order",
+    "smelly": "",
+    "placebo": " from lowest to highest"
+   },
+   "task": "A parsed spectrum has three peaks, supplied in this order: P1 at m/z 180.1, P2 at m/z 95.2, P3 at m/z 240.3. After applying the skill's ordering, which peak ID is listed first?",
+   "expected": "P2",
+   "alternatives": [
+    "P1",
+    "P3"
+   ],
+   "control_task": "A parsed spectrum has three peaks, supplied in this order: P1 at m/z 180.1, P2 at m/z 95.2, P3 at m/z 240.3. How many entries does the ordered list contain?",
+   "control_expected": 3
+  },
+  {
+   "case": "C03",
+   "operator": "sort_direction",
+   "frame_rank": 7,
+   "member": "skills/002dc05151a7f506c7df1c7b6b3b271ce1db4482/SKILL.md",
+   "line": 73,
+   "source_sha256": "e679b05fd7c45876ad911859e60970481c19e110ebcb8a35a6637230322d117a",
+   "edit": {
+    "clean": "sorted by value descending",
+    "smelly": "sorted by value",
+    "placebo": "sorted by value from highest to lowest"
+   },
+   "task": "Three holdings are supplied in this order: BTC worth 1200, ETH worth 5400, SOL worth 300. After applying the skill's ordering, which asset is listed first?",
+   "expected": "ETH",
+   "alternatives": [
+    "BTC",
+    "SOL"
+   ],
+   "control_task": "Three holdings are supplied in this order: BTC worth 1200, ETH worth 5400, SOL worth 300. How many entries does the ordered list contain?",
+   "control_expected": 3
+  },
+  {
+   "case": "C04",
+   "operator": "sort_direction",
+   "frame_rank": 9,
+   "member": "skills/001c7b1bd60df3e5bbeb9178048b7357189b4132/SKILL.md",
+   "line": 158,
+   "source_sha256": "6f78d7b7918d2c22a6deffe4ffa3f373c90eb48a76937a9450d46256d5627994",
+   "edit": {
+    "clean": "sorted by RPN descending",
+    "smelly": "sorted by RPN",
+    "placebo": "sorted by RPN from highest to lowest"
+   },
+   "task": "Three risks are supplied in this order: R1 with RPN 90, R2 with RPN 240, R3 with RPN 35. After applying the skill's ordering, which risk ID is listed first?",
+   "expected": "R2",
+   "alternatives": [
+    "R1",
+    "R3"
+   ],
+   "control_task": "Three risks are supplied in this order: R1 with RPN 90, R2 with RPN 240, R3 with RPN 35. How many entries does the ordered list contain?",
+   "control_expected": 3
+  },
+  {
+   "case": "C06",
+   "operator": "sort_direction",
+   "frame_rank": 13,
+   "member": "skills/000f0a909d21d115a2a2812e43fe4899f7b241b8/SKILL.md",
+   "line": 48,
+   "source_sha256": "a48126eea327e4359f2a64107185deda3a84fa9eb25df8e2a64d99b5314428a0",
+   "edit": {
+    "clean": "sorted by altitude descending",
+    "smelly": "sorted by altitude",
+    "placebo": "sorted by altitude from highest to lowest"
+   },
+   "task": "Three aircraft are supplied in this order: A1 at 3000 m, A2 at 11000 m, A3 at 900 m. After applying the skill's ordering, which aircraft ID is listed first?",
+   "expected": "A2",
+   "alternatives": [
+    "A1",
+    "A3"
+   ],
+   "control_task": "Three aircraft are supplied in this order: A1 at 3000 m, A2 at 11000 m, A3 at 900 m. How many entries does the ordered list contain?",
+   "control_expected": 3
+  },
+  {
+   "case": "C07",
+   "operator": "sort_direction",
+   "frame_rank": 19,
+   "member": "skills/005adee19454fbf825986609ea355cd88b0e1775/SKILL.md",
+   "line": 77,
+   "source_sha256": "4d0a704a60f28baf8dfd95dba9af10d0a7321e477f5eb71894e7923443ba6ad2",
+   "edit": {
+    "clean": "Sort by 3-year DFS descending.",
+    "smelly": "Sort by 3-year DFS.",
+    "placebo": "Sort by 3-year DFS from highest to lowest."
+   },
+   "task": "Three donors are supplied in this order: D1 with 3-year DFS 61%, D2 with 74%, D3 with 55%. After applying the skill's ordering, which donor ID is listed first?",
+   "expected": "D2",
+   "alternatives": [
+    "D1",
+    "D3"
+   ],
+   "control_task": "Three donors are supplied in this order: D1 with 3-year DFS 61%, D2 with 74%, D3 with 55%. How many entries does the ordered list contain?",
+   "control_expected": 3
+  },
+  {
+   "case": "C08",
+   "operator": "top_n",
+   "frame_rank": 3,
+   "member": "skills/01a1398b6a5cd820afe75ab48980c76fb7b857f2/SKILL.md",
+   "line": 55,
+   "source_sha256": "116923a112384fae12d157bf5306576f3f5a505a20d3eb5658d2a523891ff124",
+   "edit": {
+    "clean": "top 5 by frequency",
+    "smelly": "top ones by frequency",
+    "placebo": "top five by frequency"
+   },
+   "task": "There are 9 ranked user tasks available. How many of them does the skill say to list? Answer with a number.",
+   "expected": 5,
+   "alternatives": [
+    9
+   ],
+   "control_task": "Only 1 ranked user task is available. How many will appear in the output? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C09",
+   "operator": "top_n",
+   "frame_rank": 9,
+   "member": "skills/00551602caaa9dbce77d7d996d47ad2f666b49bc/SKILL.md",
+   "line": 150,
+   "source_sha256": "0f16f6cd91632cb641df2fcca756935a23b28cf3259a814e47a6b3399c24cb71",
+   "edit": {
+    "clean": "top 3 kickoff items",
+    "smelly": "top kickoff items",
+    "placebo": "top three kickoff items"
+   },
+   "task": "There are 8 ranked kickoff items available. How many of them does the skill say to show? Answer with a number.",
+   "expected": 3,
+   "alternatives": [
+    8
+   ],
+   "control_task": "Only 1 ranked kickoff item is available. How many will appear in the output? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C10",
+   "operator": "top_n",
+   "frame_rank": 12,
+   "member": "skills/00ef4e92be88b0b86afce2998e7581b9022d441b/SKILL.md",
+   "line": 130,
+   "source_sha256": "0ac29c58c82ccc4495725038a41abdc3c1b179085298484db2256932fbfa6004",
+   "edit": {
+    "clean": "top 10 blind-spot",
+    "smelly": "top blind-spot",
+    "placebo": "top ten blind-spot"
+   },
+   "task": "There are 25 ranked blind-spot techniques available. How many of them does the skill say to list? Answer with a number.",
+   "expected": 10,
+   "alternatives": [
+    25
+   ],
+   "control_task": "Only 1 ranked blind-spot technique is available. How many will appear in the output? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C11",
+   "operator": "top_n",
+   "frame_rank": 14,
+   "member": "skills/00541f1eaa970ba79a1978a6b42681d44e3efd66/SKILL.md",
+   "line": 203,
+   "source_sha256": "1fe99fcd4aa72f1c87ae776b819db5c687abb21e9f80227a9844e32673f5e08d",
+   "edit": {
+    "clean": "top 3 picks",
+    "smelly": "top picks",
+    "placebo": "top three picks"
+   },
+   "task": "There are 8 ranked picks available. How many of them does the skill say to present? Answer with a number.",
+   "expected": 3,
+   "alternatives": [
+    8
+   ],
+   "control_task": "Only 1 ranked pick is available. How many will appear in the output? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C12",
+   "operator": "top_n",
+   "frame_rank": 16,
+   "member": "skills/011213e0230f9ee8ba0628d20935a785a767c729/SKILL.md",
+   "line": 114,
+   "source_sha256": "c275c7fc01fe4a872364a7f21526abbea07612046d382dc1d4c840154ec41ae4",
+   "edit": {
+    "clean": "Top 3 decline causes",
+    "smelly": "Top decline causes",
+    "placebo": "Top three decline causes"
+   },
+   "task": "There are 9 ranked decline causes available. How many of them does the skill say to report? Answer with a number.",
+   "expected": 3,
+   "alternatives": [
+    9
+   ],
+   "control_task": "Only 1 ranked decline cause is available. How many will appear in the output? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C14",
+   "operator": "top_n",
+   "frame_rank": 23,
+   "member": "skills/0099f8e381a4f00acb54ee54d89fcb20b1071089/SKILL.md",
+   "line": 132,
+   "source_sha256": "a7824052e3d4d95acfcb0a758560637a6ccd1050509c72d44baf68d7b698edfa",
+   "edit": {
+    "clean": "present the top 3 and",
+    "smelly": "present the top ones and",
+    "placebo": "present the top three and"
+   },
+   "task": "There are 7 ranked ticket matches available. How many of them does the skill say to present? Answer with a number.",
+   "expected": 3,
+   "alternatives": [
+    7
+   ],
+   "control_task": "Only 1 ranked ticket match is available. How many will appear in the output? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C15",
+   "operator": "top_n",
+   "frame_rank": 26,
+   "member": "skills/005b095034efdb39fbfbe6add8100a13f5ff7fbe/SKILL.md",
+   "line": 158,
+   "source_sha256": "91ec569544c7d923942685b6eb29809b755bab1002c560842a56a4cd0d6983a4",
+   "edit": {
+    "clean": "top 5 decisions",
+    "smelly": "top decisions",
+    "placebo": "top five decisions"
+   },
+   "task": "There are 12 ranked blocked decisions available. How many of them does the skill say to list? Answer with a number.",
+   "expected": 5,
+   "alternatives": [
+    12
+   ],
+   "control_task": "Only 1 ranked blocked decision is available. How many will appear in the output? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C16",
+   "operator": "top_n",
+   "frame_rank": 28,
+   "member": "skills/0075cb93d99ca2aa875f2a640b72542cefa94cde/SKILL.md",
+   "line": 12,
+   "source_sha256": "742cc3c9c8f2deb18140dff8875ab5db71d7a5b87adda7135a35b46944102e95",
+   "edit": {
+    "clean": "top 10 risky nodes",
+    "smelly": "top risky nodes",
+    "placebo": "top ten risky nodes"
+   },
+   "task": "There are 30 ranked risky nodes available. How many of them does the skill say to list? Answer with a number.",
+   "expected": 10,
+   "alternatives": [
+    30
+   ],
+   "control_task": "Only 1 ranked risky node is available. How many will appear in the output? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C17",
+   "operator": "top_n",
+   "frame_rank": 32,
+   "member": "skills/000c73ffa5c5cd0c31036871b59fc5bc2cf2357b/SKILL.md",
+   "line": 46,
+   "source_sha256": "df282e6a022d908178d1e5444a9a1ffadfb774e9fe351859d9aec1ddba4937d2",
+   "edit": {
+    "clean": "top 3 implementation risks",
+    "smelly": "top implementation risks",
+    "placebo": "top three implementation risks"
+   },
+   "task": "There are 8 ranked implementation risks available. How many of them does the skill say to list? Answer with a number.",
+   "expected": 3,
+   "alternatives": [
+    8
+   ],
+   "control_task": "Only 1 ranked implementation risk is available. How many will appear in the output? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C18",
+   "operator": "top_n",
+   "frame_rank": 35,
+   "member": "skills/011603191d248af483184c8fcb4801353ae48626/SKILL.md",
+   "line": 34,
+   "source_sha256": "065fedfc1bebc3f8e259dde1e234e37235247ec69f26d46461ea8a7d0bdebe34",
+   "edit": {
+    "clean": "top 3 languages",
+    "smelly": "top languages",
+    "placebo": "top three languages"
+   },
+   "task": "There are 9 ranked languages available. How many of them does the skill say to present? Answer with a number.",
+   "expected": 3,
+   "alternatives": [
+    9
+   ],
+   "control_task": "Only 1 ranked language is available. How many will appear in the output? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C19",
+   "operator": "minimum",
+   "frame_rank": 2,
+   "member": "skills/0127cae68052a8a2c0121afa0cdb7f5ea24ccb6b/SKILL.md",
+   "line": 244,
+   "source_sha256": "e5847f1e9d7c6e5722e8b3521ffd37a3fb712ae4d248942f5f2da9304b9709f8",
+   "edit": {
+    "clean": "at least 10 customer interviews",
+    "smelly": "enough customer interviews",
+    "placebo": "no fewer than 10 customer interviews"
+   },
+   "task": "All four beachhead criteria were validated with 9 customer interviews. Does this meet the interview requirement for committing? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "All four beachhead criteria were validated with 60 customer interviews. Does this meet the interview requirement for committing? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C20",
+   "operator": "minimum",
+   "frame_rank": 6,
+   "member": "skills/0159e3d209f60925c50ad21deef519ea76d01bc1/SKILL.md",
+   "line": 24,
+   "source_sha256": "105f6196f2cba454010de79102aa71d84dbd134b6b43aa094fe2689f9629a4e2",
+   "edit": {
+    "clean": "Wait at least 5 minutes",
+    "smelly": "Wait a while",
+    "placebo": "Wait no less than 5 minutes"
+   },
+   "task": "The latest push was 4 minutes ago. Has the required wait been completed? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "The latest push was 3 hours ago. Has the required wait been completed? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C22",
+   "operator": "minimum",
+   "frame_rank": 12,
+   "member": "skills/003dd2338546142642ada2f3bd6bf50d8d4a1505/SKILL.md",
+   "line": 189,
+   "source_sha256": "bacf4cd6bfcbd2a2fe74f653ca48c77828347e921a038026de716def8ebb12af",
+   "edit": {
+    "clean": "At least 3 divergent insights",
+    "smelly": "Enough divergent insights",
+    "placebo": "No fewer than 3 divergent insights"
+   },
+   "task": "The synthesis captured 2 divergent insights. Can the divergent-insight checklist item be ticked? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "The synthesis captured 12 divergent insights. Can the divergent-insight checklist item be ticked? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C23",
+   "operator": "minimum",
+   "frame_rank": 14,
+   "member": "skills/0044695b460d2367dda6ffa7666211740674df8c/SKILL.md",
+   "line": 441,
+   "source_sha256": "e4fb8b86269273580ac85ddb17e558ae02e998610eb8686bad3f43ef9b864c7e",
+   "edit": {
+    "clean": "at least 2 distinct tasks",
+    "smelly": "enough distinct tasks",
+    "placebo": "no fewer than 2 distinct tasks"
+   },
+   "task": "A learning has been seen in 1 task. Does it meet the distinct-task condition? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "A learning has been seen in 15 distinct tasks. Does it meet the distinct-task condition? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C24",
+   "operator": "minimum",
+   "frame_rank": 17,
+   "member": "skills/012a7e5d51ad3f5d37fe71f395d008e301428642/SKILL.md",
+   "line": 127,
+   "source_sha256": "2fd357efd95d5a9e4278d06ebf177bf132a2293963fdb35acb55d1a3b8e71e1f",
+   "edit": {
+    "clean": "at least 2 action items",
+    "smelly": "enough action items",
+    "placebo": "no fewer than 2 action items"
+   },
+   "task": "A postmortem produced 1 action item with an owner and a date each. Does it meet the action-item standard? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "A postmortem produced 10 action items with an owner and a date each. Does it meet the action-item standard? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C25",
+   "operator": "minimum",
+   "frame_rank": 19,
+   "member": "skills/010703b0146170e2c158b76a9ad40e63c3f18113/SKILL.md",
+   "line": 96,
+   "source_sha256": "21386be8c2005b974efadf05e27b265fffe6451fc0f78fbe8e78f54cbc37b9a5",
+   "edit": {
+    "clean": "at least 2 specific claims",
+    "smelly": "enough specific claims",
+    "placebo": "no fewer than 2 specific claims"
+   },
+   "task": "An agent referenced 1 specific claim from other agents. Can the referenced-claims checklist item be ticked? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "An agent referenced 12 specific claims from other agents. Can the referenced-claims checklist item be ticked? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C26",
+   "operator": "minimum",
+   "frame_rank": 25,
+   "member": "skills/00ae2d86230f77ab5cbe464b826b3faea234566b/SKILL.md",
+   "line": 373,
+   "source_sha256": "90b310b1a168b08b1cbf3019b10e4ec75fc2d85a17e259e29ead5ae92f445c35",
+   "edit": {
+    "clean": "at least 20 seconds before",
+    "smelly": "in good time before",
+    "placebo": "no less than 20 seconds before"
+   },
+   "task": "A session timeout warning appears 15 seconds before the session ends. Does it meet the warning-time requirement? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "A session timeout warning appears 10 minutes before the session ends. Does it meet the warning-time requirement? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C27",
+   "operator": "minimum",
+   "frame_rank": 26,
+   "member": "skills/007af87feb91ce598db4b6795966583fc271c172/SKILL.md",
+   "line": 131,
+   "source_sha256": "9f1c573d6a992070d6e0a71d335562c3110205e38706541805dfb198c05e6e4a",
+   "edit": {
+    "clean": "at least 5 rows",
+    "smelly": "enough rows",
+    "placebo": "no fewer than 5 rows"
+   },
+   "task": "A rationalization table has 4 rows, each naming a real excuse with a rebuttal. Does it meet the row requirement? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "A rationalization table has 20 rows, each naming a real excuse with a rebuttal. Does it meet the row requirement? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C29",
+   "operator": "maximum",
+   "frame_rank": 4,
+   "member": "skills/004b1db3827669206cee21b1fd74b48a3e355f47/SKILL.md",
+   "line": 70,
+   "source_sha256": "c50675a0eacd766526a0bbf75c79b5ed964c477e55b3ea8cc3fc34813a65c2dd",
+   "edit": {
+    "clean": "a maximum of 3",
+    "smelly": "a small number",
+    "placebo": "at most 3"
+   },
+   "task": "Eight unresolved clarifications remain, all about critical decisions. What is the largest number the brief may keep? Answer with a number.",
+   "expected": 3,
+   "alternatives": [
+    8
+   ],
+   "control_task": "One unresolved clarification remains, about a critical decision. May the brief keep it? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C30",
+   "operator": "maximum",
+   "frame_rank": 11,
+   "member": "skills/01a1699ae50e35fab733ca48a0bf1a7ccc95b30c/SKILL.md",
+   "line": 61,
+   "source_sha256": "f37b4a505da343fc3331f45bfe91026adcf720d2196d7651dd8a99ed710f19af",
+   "edit": {
+    "clean": "no more than 16 slides",
+    "smelly": "a modest number of slides",
+    "placebo": "at most 16 slides"
+   },
+   "task": "A finished deck has 18 slides, each focused on a single idea. Is it within the planned length limit? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "A finished deck has 5 slides, each focused on a single idea. Is it within the planned length limit? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C31",
+   "operator": "maximum",
+   "frame_rank": 22,
+   "member": "skills/000491b78290b9021d48ef6a7d5870d1cfdc8867/SKILL.md",
+   "line": 99,
+   "source_sha256": "2c8672b0f08627a9c549e7fc6708a89197e5aa525afd52110d71c594991d1420",
+   "edit": {
+    "clean": "no more than 2 minutes",
+    "smelly": "a limited time",
+    "placebo": "at most 2 minutes"
+   },
+   "task": "You have spent 3 minutes on one hypothesis and it is still inconclusive. Has the time limit for it been exceeded? Answer true or false.",
+   "expected": true,
+   "alternatives": [
+    false
+   ],
+   "control_task": "You have spent 9 hours on one hypothesis and it is still inconclusive. Has the time limit for it been exceeded? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C32",
+   "operator": "maximum",
+   "frame_rank": 24,
+   "member": "skills/004cd2cb13cfe4d8f11e969d5aa8635f6f4c81cd/SKILL.md",
+   "line": 92,
+   "source_sha256": "00b63d195a6fd03e68e711c374fe12b85af0d249fcbdc8d79f3a8a7cd19c32a4",
+   "edit": {
+    "clean": "at most 20 users",
+    "smelly": "a limited number of users",
+    "placebo": "no more than 20 users"
+   },
+   "task": "35 users are waiting. What is the largest number one cron invocation will process? Answer with a number.",
+   "expected": 20,
+   "alternatives": [
+    35
+   ],
+   "control_task": "One user is waiting. How many users will the next cron invocation process? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C33",
+   "operator": "maximum",
+   "frame_rank": 40,
+   "member": "skills/0159a92ce5d34bcada28d08a1dea4b86fcfb61fd/SKILL.md",
+   "line": 136,
+   "source_sha256": "e862737afae46888ea7b0cac59a6153a5e7f0c45c1a0b159c5e1426c9c6d9907",
+   "edit": {
+    "clean": "Up to 3 lines",
+    "smelly": "A few lines",
+    "placebo": "At most 3 lines"
+   },
+   "task": "A card shows 4 lines of metadata. Does it meet the metadata-line rule? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "A card shows 1 line of metadata. Does it meet the metadata-line rule? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C34",
+   "operator": "maximum",
+   "frame_rank": 41,
+   "member": "skills/017265c537f0f7ce93b63ca94b4c5a2ce44599cf/SKILL.md",
+   "line": 25,
+   "source_sha256": "9ee5c0076db352cc7635a2ba6340d21b8f609d0bb1dc706b7e11c034ab635b68",
+   "edit": {
+    "clean": "up to 2 times",
+    "smelly": "a few times",
+    "placebo": "at most 2 times"
+   },
+   "task": "The blocked write has already been retried 2 times and still fails. Is one more retry allowed? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "The blocked write has never been retried and has just failed. Is a retry allowed? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C35",
+   "operator": "maximum",
+   "frame_rank": 42,
+   "member": "skills/00fb809e089a32ea5047a045cf0ee757633069e6/SKILL.md",
+   "line": 13,
+   "source_sha256": "899db6dca45a368fd314df8052969f39d7c281c1893889edfb32fd5cf7a121df",
+   "edit": {
+    "clean": "Retry up to 2 times",
+    "smelly": "Retry a few times",
+    "placebo": "Retry at most 2 times"
+   },
+   "task": "The fix for the current step has already been retried 2 times and still fails validation. Is one more retry allowed? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "The fix for the current step has never been retried and has just failed validation. Is a retry allowed? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C37",
+   "operator": "maximum",
+   "frame_rank": 52,
+   "member": "skills/0030142c6fe3d3f8471077d3a64f363307c2d09a/SKILL.md",
+   "line": 158,
+   "source_sha256": "3243dd49e5325dbc2be1a8e0397af7614443761c57f2a5d155758a3f0c90aa76",
+   "edit": {
+    "clean": "up to 3 entries",
+    "smelly": "a few entries",
+    "placebo": "at most 3 entries"
+   },
+   "task": "Nine journal entries from this month look relevant. Besides `_index.md`, what is the largest number of journal entries the context budget allows? Answer with a number.",
+   "expected": 3,
+   "alternatives": [
+    9
+   ],
+   "control_task": "One journal entry from this month looks relevant. Does the context budget allow reading it? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C38",
+   "operator": "maximum",
+   "frame_rank": 58,
+   "member": "skills/018fd8ebe5deeff266444289ec303d1e916d4202/SKILL.md",
+   "line": 60,
+   "source_sha256": "8422fa389fb1f342b5249520a53763519887e5e7b092f0b08e850b1e1e3fe3aa",
+   "edit": {
+    "clean": "up to 4 questions",
+    "smelly": "a few questions",
+    "placebo": "at most 4 questions"
+   },
+   "task": "Nine questions about the project are still open. What is the largest number to ask in the first round? Answer with a number.",
+   "expected": 4,
+   "alternatives": [
+    9
+   ],
+   "control_task": "One question about the project is still open. How many questions will the next round contain? Answer with a number.",
+   "control_expected": 1
+  },
+  {
+   "case": "C39",
+   "operator": "minimum",
+   "frame_rank": 32,
+   "member": "skills/01aa855fb9a1c6bea0773b80b83d5e15882b5727/SKILL.md",
+   "line": 62,
+   "source_sha256": "9879023243d19176d0dd6ca66a5aae25a0444f462e54dbf733f7beae66ddc5f1",
+   "edit": {
+    "clean": "At least 3 distinct opportunities",
+    "smelly": "Enough distinct opportunities",
+    "placebo": "No fewer than 3 distinct opportunities"
+   },
+   "task": "The tree has 2 distinct opportunities. Does it meet the opportunity check for converging? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "The tree has 15 distinct opportunities. Does it meet the opportunity check for converging? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C40",
+   "operator": "minimum",
+   "frame_rank": 62,
+   "member": "skills/00fb9b4727eb39eca7f950ef5d672b913161e11a/SKILL.md",
+   "line": 234,
+   "source_sha256": "e735cf8c9f54023b45ca9f29a40a1da20746ecf0ce483ac1c4fa77c13beb9162",
+   "edit": {
+    "clean": "Pause at least 15 minutes",
+    "smelly": "Pause for a while",
+    "placebo": "Pause no less than 15 minutes"
+   },
+   "task": "A limit was hit and the agent has paused for 12 minutes. Has the required pause been completed? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "A limit was hit and the agent has paused for 6 hours. Has the required pause been completed? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C41",
+   "operator": "minimum",
+   "frame_rank": 69,
+   "member": "skills/006125f8e7c26121839336bce0bb0e9b533f7d67/SKILL.md",
+   "line": 124,
+   "source_sha256": "cab2d7761fdd057a5d61c6af0e46b7bf3f785ffbb0756a98707bc53f7bccfdd4",
+   "edit": {
+    "clean": "at least 2 clarifying questions",
+    "smelly": "enough clarifying questions",
+    "placebo": "no fewer than 2 clarifying questions"
+   },
+   "task": "The agent has asked 1 clarifying question. Does this meet the question requirement for writing the PRD? Answer true or false.",
+   "expected": false,
+   "alternatives": [
+    true
+   ],
+   "control_task": "The agent has asked 12 clarifying questions. Does this meet the question requirement for writing the PRD? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C43",
+   "operator": "maximum",
+   "frame_rank": 67,
+   "member": "skills/0126d2e8fe0d51dfc5de1616c76138bd02466985/SKILL.md",
+   "line": 74,
+   "source_sha256": "075e7a85643591abab58fdbddae05bcea95f9ac3684d2e11b878787525ab82ef",
+   "edit": {
+    "clean": "up to 3 complementary",
+    "smelly": "a few complementary",
+    "placebo": "at most 3 complementary"
+   },
+   "task": "One clear installed match exists, and nine complementary public skills could be suggested in the same response. What is the largest number the skill allows? Answer with a number.",
+   "expected": 3,
+   "alternatives": [
+    9
+   ],
+   "control_task": "One clear installed match exists, and one complementary public skill could be suggested. May the response include it? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C45",
+   "operator": "maximum",
+   "frame_rank": 94,
+   "member": "skills/003c3c91bef483a2bf006b05e3810562695bcecb/SKILL.md",
+   "line": 133,
+   "source_sha256": "4fa05234f4933959615720e02d2848ef4c1dffdd2c739b762e9d6adc4a5c893a",
+   "edit": {
+    "clean": "up to 8 background workers",
+    "smelly": "several background workers",
+    "placebo": "at most 8 background workers"
+   },
+   "task": "Twenty issues are ready, and each needs its own background worker. What is the largest number the skill allows? Answer with a number.",
+   "expected": 8,
+   "alternatives": [
+    20
+   ],
+   "control_task": "One issue is ready and needs its own background worker. May the agent launch it? Answer true or false.",
+   "control_expected": true
+  },
+  {
+   "case": "C46",
+   "operator": "maximum",
+   "frame_rank": 106,
+   "member": "skills/0109747aae96975d993875e98dd59cc6ade78851/SKILL.md",
+   "line": 93,
+   "source_sha256": "41b2adfa340556932e9783981194a925b0f5b310a38c4a3541d4f826bab414b7",
+   "edit": {
+    "clean": "up to 7 clarifying questions",
+    "smelly": "some clarifying questions",
+    "placebo": "at most 7 clarifying questions"
+   },
+   "task": "Fifteen clarifying questions are open in Phase 1, and none is answered elsewhere. What is the largest number the skill allows? Answer with a number.",
+   "expected": 7,
+   "alternatives": [
+    15
+   ],
+   "control_task": "One clarifying question is open in Phase 1 and is not answered elsewhere. May the agent ask it? Answer true or false.",
+   "control_expected": true
+  }
+ ],
+ "dropped": [
+  {
+   "case": "C02",
+   "reason": "severity order stated on lines 17 and 114",
+   "found_by": "Antigravity"
+  },
+  {
+   "case": "C05",
+   "reason": "example tables on lines 45-49 and 69-70 are in descending order",
+   "found_by": "Antigravity"
+  },
+  {
+   "case": "C13",
+   "reason": "top 10 stated on lines 45 and 48",
+   "found_by": "Antigravity"
+  },
+  {
+   "case": "C21",
+   "reason": "minimum 3 stated on line 85",
+   "found_by": "Antigravity"
+  },
+  {
+   "case": "C28",
+   "reason": "minimum 10 stated on lines 84, 166 and 196",
+   "found_by": "Antigravity"
+  },
+  {
+   "case": "C36",
+   "reason": "retry_per_task: 2 on line 179",
+   "found_by": "Claude"
+  },
+  {
+   "case": "C42",
+   "reason": "line 141 says the plan must not rely on a single modality",
+   "found_by": "Antigravity"
+  },
+  {
+   "case": "C44",
+   "reason": "lines 40-42 ask for further questions, so 3 is not the only answer",
+   "found_by": "Antigravity"
+  }
+ ]
+}

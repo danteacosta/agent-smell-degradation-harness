@@ -37,4 +37,5 @@ include = [
   "mitigation*",
   "wedge*",
   "replay*",
+  "skill_smells*",
 ]
