@@ -335,8 +335,8 @@ def bootstrap_krippendorff_alpha(
     seed: int = 0,
 ) -> dict[str, float | int | None]:
     """Unit bootstrap; disclose undefined draws and conditional percentiles."""
-    if n_bootstrap < 1:
-        raise ValueError("n_bootstrap must be positive")
+    if isinstance(n_bootstrap, bool) or not isinstance(n_bootstrap, int) or n_bootstrap < 1:
+        raise ValueError("n_bootstrap must be a positive integer")
     matrix = _as_matrix(data)
     alpha = krippendorff_alpha(matrix, level_of_measurement=level_of_measurement, ordinal_order=ordinal_order)
     width = len(matrix[0]) if matrix else 0
