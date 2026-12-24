@@ -14,8 +14,10 @@ jobs:
   replay:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
       - name: Install replay package
@@ -33,7 +35,7 @@ jobs:
           test "$loss_status" -eq 20
       - name: Upload replay artifacts (fork-safe fallback)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: constraint-replay-reports
           path: out/*-report.*
@@ -44,7 +46,7 @@ jobs:
       - name: Upload SARIF for a configured real-trace policy
         if: always() && vars.REPLAY_UPLOAD_SARIF == 'true' && github.event.pull_request.head.repo.fork == false
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
         with:
           sarif_file: out/loss-report.sarif
       - name: Preserve gate decision

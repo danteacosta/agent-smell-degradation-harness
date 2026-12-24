@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- `skill_smells`: identifiability check, power and block-randomised schedule, paired statistics, triage of untrusted skills, and a reproducible re-analysis of the 51-pair follow-up. See `docs/skill-smells/`.
+
+### Security
+
+- CI actions are pinned to commit SHAs, tokens default to read-only, and checkouts do not persist credentials. The RealWorld author UI workflow keeps its tags because its bytes are part of a qualified instrument digest.
+
 ### Changed
 
 - **Evaluation runner**: altered or missing traces now stop task evaluation or metric publication when they differ from emission receipts. Receipts provide local consistency checks, not independent custody or authenticated authorship.
