@@ -259,3 +259,13 @@ def test_compare_annotations_rejects_disjoint_episode_sets(tmp_path):
 
     with pytest.raises(ValueError, match="share no episode_id"):
         compare_annotations(a, b)
+
+
+def test_bootstrap_rejects_non_integer_replicate_counts():
+    import pytest
+
+    from protocol.irr import bootstrap_krippendorff_alpha
+
+    for bad in (True, 10.5, "100", 0, -3):
+        with pytest.raises(ValueError, match="n_bootstrap must be a positive integer"):
+            bootstrap_krippendorff_alpha([[0, 1], [0, 1]], n_bootstrap=bad)
