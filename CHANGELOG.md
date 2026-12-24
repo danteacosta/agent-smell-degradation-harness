@@ -9,6 +9,7 @@
 ### Security
 
 - CI actions are pinned to commit SHAs, tokens default to read-only, and checkouts do not persist credentials. The RealWorld author UI workflow keeps its tags because its bytes are part of a qualified instrument digest.
+- `setuptools` 84.0.0 is replaced by 84.1.0 in the Linux lock (GHSA-xmj3-9gf7-h52w). The bundled protocol wheel gets a new hash because its metadata names the build tool version.
 
 ### Changed
 

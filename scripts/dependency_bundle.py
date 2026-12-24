@@ -63,7 +63,7 @@ def main():
     arp_lock = f"agent-reliability-protocol==3.0.0 --hash=sha256:{digest}\n"
     frozen_arp = Path("requirements-arp.lock")
     if frozen_arp.exists() and frozen_arp.read_text() != arp_lock:
-        raise ValueError("ARP wheel differs from frozen build")
+        raise ValueError(f"ARP wheel differs from frozen build: got sha256 {digest}")
     (out / "requirements-arp.lock").write_text(arp_lock)
     run(python, "-m", "pip", "install", "--no-index", "--find-links", str(wheels),
         "--require-hashes", "--no-deps", "-r", str(out / "requirements-arp.lock"))
