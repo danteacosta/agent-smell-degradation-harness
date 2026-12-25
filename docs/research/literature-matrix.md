@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -2061,3 +2061,15 @@ Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 **Offline action (code and tests, not a literature claim).** `protocol.irr.bootstrap_krippendorff_alpha` checked only `n_bootstrap < 1`, so `True` (treated as 1 draw), a float or a string reached `range()` or silently altered the reported draw count. It now requires a positive integer and rejects booleans. Test: `test_bootstrap_rejects_non_integer_replicate_counts`. The frozen hash of `protocol/irr.py` in `docs/thesis/confirmatory-freeze.json` was refreshed (candidate freeze, not a confirmatory freeze). Verified: `pytest tests/test_irr.py tests/test_literature_matrix_integrity.py tests/test_pre_experiment_acceptance.py tests/test_confirmatory_freeze.py` (57 passed; the ARP sibling package had to be installed with `pip install -e ../agent-reliability-protocol`).
 
 **Human decision still open (timeline).** The ISSTA 2027 mandatory abstract is due 8 January 2027 (15 days); the readiness gate remains `no_go`. Submitting on exploratory evidence versus the section 13 alternatives is a decision for the author and advisor (decision 12).
+
+## 2026-12-25 search log (no new scored source) and a positive-integer guard on bootstrap and randomization draws
+
+Search date: 2026-12-25. One standard web search (requirement omission, acceptance criteria, traceability and early detection in LLM code generation). All hits were already in this matrix and were not re-scored: arXiv 2608.01000, 2611.20195, 2604.21505, 2507.20439 and 2505.13360. arXiv 2404.17842 (omitted requirements in LLM-generated SRS) appeared once in the matrix and was left as is. No source combining requirement omission, acceptance-criteria generation and temporal provenance was found.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) is still read-only for this connector (canEdit false); no edit was attempted. No thesis root changed after 2026-10-28; the newest files are the editorial pptx/pdf exports of 2026-12-09. Pull requests #258-#290 remain open and unmerged; this branch stacks on #289.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (code and tests, not a literature claim).** `protocol.paired_stats` coerced draw counts with `max(1, int(n))`, so `n_boot=0` or a negative value silently produced a single draw and a zero-width "interval" for the H1 estimand, and `n_boot=True`, floats or numeric strings were truncated without notice; `bootstrap_ci` raised `IndexError` on zero. All four entry points (`bootstrap_ci`, `clustered_bootstrap_ci`, `paired_permutation_pvalue`, `paired_probability_of_superiority`) now share `_draw_count` and raise `ValueError` for anything but a positive integer. Test: `test_draw_counts_reject_non_positive_or_non_integer_values`. `protocol/paired_stats.py` is not in the confirmatory-freeze hash list, so no freeze refresh was needed. Verified: `pytest tests/test_paired_stats.py tests/test_literature_matrix_integrity.py tests/test_confirmatory_freeze.py tests/test_confirmatory_analysis.py tests/test_confirmatory_power.py` (50 passed).
+
+**Human decision still open (timeline).** The ISSTA 2027 mandatory abstract is due 8 January 2027 (14 days); the readiness gate remains `no_go`. Submitting on exploratory evidence versus the section 13 alternatives is a decision for the author and advisor (decision 12).

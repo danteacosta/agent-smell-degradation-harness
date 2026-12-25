@@ -128,3 +128,30 @@ def test_legacy_reverse_effect_has_no_mislabelled_interval():
     assert result["proportion_diff"] == -1
     assert result["paired_degradation_rate"] == 0
     assert "proportion_diff_ci" not in result
+
+
+def test_draw_counts_reject_non_positive_or_non_integer_values():
+    import pytest
+
+    from protocol.paired_stats import (
+        bootstrap_ci,
+        clustered_bootstrap_ci,
+        paired_permutation_pvalue,
+        paired_probability_of_superiority,
+    )
+
+    pairs = [
+        {"intent_id": "a", "project_id": "p1", "clean_severity": 0, "defective_severity": 2},
+        {"intent_id": "b", "project_id": "p2", "clean_severity": 1, "defective_severity": 1},
+    ]
+    for bad in (0, -3, True, 2.0, "10", None):
+        with pytest.raises(ValueError, match="n_boot"):
+            bootstrap_ci([0.1, 0.2], n_boot=bad)
+        with pytest.raises(ValueError, match="n_boot"):
+            clustered_bootstrap_ci({"a": [0.1]}, n_boot=bad)
+        with pytest.raises(ValueError, match="n_boot"):
+            paired_probability_of_superiority(pairs, n_boot=bad)
+        with pytest.raises(ValueError, match="n_perm"):
+            paired_permutation_pvalue([0.1, 0.2], n_perm=bad)
+        with pytest.raises(ValueError, match="n_perm"):
+            paired_probability_of_superiority(pairs, n_perm=bad)
