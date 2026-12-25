@@ -18,6 +18,17 @@ def _finite(value: Any) -> float:
     return float(value)
 
 
+def _draw_count(value: Any, name: str) -> int:
+    """Return a positive integer draw count; reject bool, float, string and <1.
+
+    Silently coercing ``n_boot=0`` to one draw would report a zero-width
+    interval as if it were an estimate of uncertainty.
+    """
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError(f"{name} must be a positive integer, got {value!r}")
+    return value
+
+
 def paired_proportion_diff(clean_pass_rate: float, smelly_pass_rate: float) -> float:
     """Difference in pass rates: clean minus smelly."""
     return clean_pass_rate - smelly_pass_rate
@@ -47,6 +58,7 @@ def bootstrap_ci(
     seed: int = 0,
 ) -> tuple[float, float]:
     """Simple percentile bootstrap CI for the mean of values."""
+    n_boot = _draw_count(n_boot, "n_boot")
     values = [_finite(value) for value in values]
     if not values:
         return (0.0, 0.0)
@@ -81,10 +93,10 @@ def clustered_bootstrap_ci(
     one intent cannot masquerade as five independent observations.
     """
 
+    draws = _draw_count(n_boot, "n_boot")
     clusters = _cluster_means(values)
     if not clusters:
         return (0.0, 0.0)
-    draws = max(1, int(n_boot))
     rng = random.Random(seed)
     boot_means = sorted(
         sum(rng.choice(clusters) for _ in clusters) / len(clusters)
@@ -125,7 +137,7 @@ def paired_permutation_pvalue(
     if observed == 0.0:
         return 1.0
     rng = random.Random(seed)
-    draws = max(1, int(n_perm))
+    draws = _draw_count(n_perm, "n_perm")
     extreme = 0
     for _ in range(draws):
         randomized = sum(value if rng.getrandbits(1) else -value for value in ordered) / len(ordered)
@@ -161,6 +173,8 @@ def paired_probability_of_superiority(
     ``valid_for_inference`` checks this count only, not scientific validity.
     """
 
+    n_boot = _draw_count(n_boot, "n_boot")
+    n_perm = _draw_count(n_perm, "n_perm")
     by_intent: dict[str, list[float]] = {}
     project_of: dict[str, str] = {}
     for row in pairs:
@@ -195,7 +209,7 @@ def paired_probability_of_superiority(
         rng = random.Random(seed)
         project_ids = sorted(projects)
         draws: list[float] = []
-        for _ in range(max(1, int(n_boot))):
+        for _ in range(n_boot):
             sampled = [intent_score[i] for p in (rng.choice(project_ids) for _ in project_ids) for i in projects[p]]
             draws.append(sum(sampled) / len(sampled))
         draws.sort()
