@@ -30,8 +30,15 @@ def _draw_count(value: Any, name: str) -> int:
 
 
 def paired_proportion_diff(clean_pass_rate: float, smelly_pass_rate: float) -> float:
-    """Difference in pass rates: clean minus smelly."""
-    return clean_pass_rate - smelly_pass_rate
+    """Difference in pass rates: clean minus smelly.
+
+    Both rates must be finite real numbers in [0, 1]; a NaN or out-of-range rate
+    would otherwise propagate into the reported effect unchanged.
+    """
+    clean, smelly = _finite(clean_pass_rate), _finite(smelly_pass_rate)
+    if not (0.0 <= clean <= 1.0 and 0.0 <= smelly <= 1.0):
+        raise ValueError("pass rates must lie in [0, 1]")
+    return clean - smelly
 
 
 def ordinal_paired_delta(
@@ -48,8 +55,9 @@ def ordinal_paired_delta(
     if len(clean_severity) != len(defective_severity):
         raise ValueError("paired ordinal samples must have equal lengths")
     if not clean_severity:
-        return 0.0
-    return sum(float(clean) - float(defective) for clean, defective in zip(clean_severity, defective_severity)) / len(clean_severity)
+        # A zero delta for zero pairs would read as "no effect" rather than "no data".
+        raise ValueError("ordinal paired delta requires at least one pair")
+    return sum(_finite(clean) - _finite(defective) for clean, defective in zip(clean_severity, defective_severity)) / len(clean_severity)
 
 
 def bootstrap_ci(
