@@ -155,3 +155,18 @@ def test_draw_counts_reject_non_positive_or_non_integer_values():
             paired_permutation_pvalue([0.1, 0.2], n_perm=bad)
         with pytest.raises(ValueError, match="n_perm"):
             paired_probability_of_superiority(pairs, n_perm=bad)
+
+
+def test_proportion_and_ordinal_delta_reject_invalid_inputs():
+    import pytest
+
+    from protocol.paired_stats import ordinal_paired_delta
+
+    for clean, smelly in [(float("nan"), 0.5), (1.2, 0.5), (0.5, -0.1), (True, 0.5), ("0.5", 0.5)]:
+        with pytest.raises(ValueError):
+            paired_proportion_diff(clean, smelly)
+    with pytest.raises(ValueError, match="at least one pair"):
+        ordinal_paired_delta([], [])
+    with pytest.raises(ValueError):
+        ordinal_paired_delta([1.0, float("nan")], [0.0, 0.0])
+    assert ordinal_paired_delta([2, 3], [1, 1]) == 1.5

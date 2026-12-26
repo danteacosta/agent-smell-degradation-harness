@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -2073,3 +2073,15 @@ Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
 **Offline action (code and tests, not a literature claim).** `protocol.paired_stats` coerced draw counts with `max(1, int(n))`, so `n_boot=0` or a negative value silently produced a single draw and a zero-width "interval" for the H1 estimand, and `n_boot=True`, floats or numeric strings were truncated without notice; `bootstrap_ci` raised `IndexError` on zero. All four entry points (`bootstrap_ci`, `clustered_bootstrap_ci`, `paired_permutation_pvalue`, `paired_probability_of_superiority`) now share `_draw_count` and raise `ValueError` for anything but a positive integer. Test: `test_draw_counts_reject_non_positive_or_non_integer_values`. `protocol/paired_stats.py` is not in the confirmatory-freeze hash list, so no freeze refresh was needed. Verified: `pytest tests/test_paired_stats.py tests/test_literature_matrix_integrity.py tests/test_confirmatory_freeze.py tests/test_confirmatory_analysis.py tests/test_confirmatory_power.py` (50 passed).
 
 **Human decision still open (timeline).** The ISSTA 2027 mandatory abstract is due 8 January 2027 (14 days); the readiness gate remains `no_go`. Submitting on exploratory evidence versus the section 13 alternatives is a decision for the author and advisor (decision 12).
+
+## 2026-12-26 search log (no new scored source) and finite/non-empty guards on paired effect helpers
+
+Search date: 2026-12-26. One standard web search (requirement omission, acceptance criteria and early detection along a generation trajectory). All hits were already in this matrix and were not re-scored: arXiv 2505.13360, 2611.20195, 2404.17842, 2507.20439, 2508.12358 and 2611.32374, and the ESEM 2026 Kabadi et al. entry (the LIPIcs PDF was not machine-readable here; nothing in it was re-scored). A Kiro blog post on pre-code requirements analysis is vendor material, product-market context only and not scientific support. No source on omission detection along a generation trajectory (T1-T3) was found.
+
+Drive check: "Proposta de Mestrado" (modified 2026-10-28) is read-only for this connector (canEdit false); no edit was attempted. Pull requests #258-#291 remain open and unmerged; this branch stacks on #291.
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material.
+
+**Offline action (code and tests, not a literature claim).** `protocol.paired_stats.paired_proportion_diff` accepted NaN, booleans, strings and rates outside [0, 1], and `ordinal_paired_delta` returned 0.0 for zero pairs (indistinguishable from "no effect") and coerced NaN/booleans through `float()`. Both now validate with `_finite`; rates must lie in [0, 1] and an empty pair list raises `ValueError`. Test: `test_proportion_and_ordinal_delta_reject_invalid_inputs`. `protocol/paired_stats.py` is not in the confirmatory-freeze hash list. Verified: `pytest tests/test_paired_stats.py tests/test_thesis_acceptance.py tests/test_confirmatory_freeze.py tests/test_literature_matrix_integrity.py tests/test_confirmatory_analysis.py` (48 passed).
+
+**Human decision still open (timeline).** The ISSTA 2027 mandatory abstract is due 8 January 2027 (13 days); the readiness gate remains `no_go`. Submitting on exploratory evidence versus the section 13 alternatives is a decision for the author and advisor (decision 12).
