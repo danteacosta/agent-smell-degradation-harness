@@ -112,7 +112,13 @@ def build_analysis_report(work_dir: Path) -> dict[str, Any]:
         sum(values) / len(values) for values in ordinal_deltas.values() if values
     ]
     ordinal_delta = sum(cluster_means) / len(cluster_means) if cluster_means else 0.0
-    ordinal_ci = clustered_bootstrap_ci(ordinal_deltas)
+    # One intent cluster resamples to itself: the "interval" would be zero-width.
+    if len(cluster_means) >= 2:
+        ordinal_ci = clustered_bootstrap_ci(ordinal_deltas)
+        ordinal_ci_status = "intent_cluster_bootstrap"
+    else:
+        ordinal_ci = (None, None)
+        ordinal_ci_status = "unavailable_fewer_than_two_intent_clusters"
     ordinal_p = paired_permutation_pvalue(ordinal_deltas)
     superiority_rows = _superiority_rows(smell_blind_episodes)
     superiority = paired_probability_of_superiority(superiority_rows) if superiority_rows else None
@@ -146,6 +152,8 @@ def build_analysis_report(work_dir: Path) -> dict[str, Any]:
                 "role": "descriptive_secondary",
                 "value": ordinal_delta,
                 "ci95": {"low": ordinal_ci[0], "high": ordinal_ci[1]},
+                "ci95_status": ordinal_ci_status,
+                "cluster_count": len(cluster_means),
                 "paired_permutation_pvalue": ordinal_p,
                 "cluster": "intent_id",
             },
