@@ -64,3 +64,14 @@ def test_synthetic_report_cannot_be_mistaken_for_confirmatory_evidence(tmp_path)
     assert report['confirmatory_eligible'] is False
     assert report['metric_definition'] == 'non_interpolated_average_precision/v2'
     assert report['limitations']
+
+
+def test_ordinal_delta_ci_is_unavailable_with_fewer_than_two_intent_clusters(tmp_path):
+    ordinal = build_analysis_report(tmp_path / "work")["estimands"]["H1.ordinal_delta"]
+    assert ordinal["cluster_count"] >= 0
+    if ordinal["cluster_count"] < 2:
+        assert ordinal["ci95"] == {"low": None, "high": None}
+        assert ordinal["ci95_status"] == "unavailable_fewer_than_two_intent_clusters"
+    else:
+        assert ordinal["ci95_status"] == "intent_cluster_bootstrap"
+        assert ordinal["ci95"]["low"] <= ordinal["ci95"]["high"]
