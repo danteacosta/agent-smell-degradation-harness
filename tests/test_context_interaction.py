@@ -85,3 +85,29 @@ def test_context_interaction_can_report_incomplete_cases_without_using_them() ->
     assert report["complete_case_count"] == 0
     assert report["incomplete_case_count"] == 1
     assert report["interaction_mean"] == 0.0
+
+
+def _cell(intent_id: str, clean_stress: int) -> list[dict]:
+    return [
+        _episode(intent_id, 0, "clean", "no_compaction", 1),
+        _episode(intent_id, 0, "smelly", "no_compaction", 1),
+        _episode(intent_id, 0, "clean", "compaction_stress_test", clean_stress),
+        _episode(intent_id, 0, "smelly", "compaction_stress_test", 1),
+    ]
+
+
+def test_interaction_ci_is_unavailable_with_a_single_cluster() -> None:
+    report = analyze_context_interaction(_cell("I-1", 2))
+
+    assert report["complete_cluster_count"] == 1
+    assert report["interaction_ci95"] == {"low": None, "high": None}
+    assert report["interaction_ci95_status"] == "unavailable_fewer_than_two_clusters"
+
+
+def test_interaction_ci_is_reported_with_two_clusters() -> None:
+    report = analyze_context_interaction(_cell("I-1", 2) + _cell("I-2", 3))
+
+    assert report["complete_cluster_count"] == 2
+    assert report["interaction_ci95_status"] == "cluster_bootstrap"
+    low, high = report["interaction_ci95"]["low"], report["interaction_ci95"]["high"]
+    assert low is not None and high is not None and low <= high

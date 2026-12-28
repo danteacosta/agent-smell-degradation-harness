@@ -144,7 +144,12 @@ def _analysis(episodes: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str,
     e2 = sum(episode["has_semantic_provenance"] for episode in episodes) / len(episodes)
     estimands = {
         "E1_clean_minus_smelly_ordinal_delta": e1,
-        "E1_ci95": dict(zip(("low", "high"), clustered_bootstrap_ci(deltas_by_intent))),
+        "E1_ci95": dict(zip(("low", "high"), clustered_bootstrap_ci(deltas_by_intent)))
+        if len(cluster_means) >= 2
+        else {"low": None, "high": None},
+        "E1_ci95_status": "intent_cluster_bootstrap"
+        if len(cluster_means) >= 2
+        else "unavailable_fewer_than_two_intent_clusters",
         "E1_paired_permutation_pvalue": paired_permutation_pvalue(deltas_by_intent),
         "E1_clean_minus_smelly_pass_rate_legacy": sum(clean) / len(clean) - sum(smelly) / len(smelly),
         "E2_accepted_provenance_coverage": e2,
