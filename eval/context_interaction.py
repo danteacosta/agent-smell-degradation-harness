@@ -150,7 +150,13 @@ def analyze_context_interaction(
         if cluster_means
         else 0.0
     )
-    ci_low, ci_high = clustered_bootstrap_ci(per_cluster_values)
+    # One cluster resamples to itself, so the "interval" would be zero-width.
+    if len(cluster_means) >= 2:
+        ci_low, ci_high = clustered_bootstrap_ci(per_cluster_values)
+        ci_status = "cluster_bootstrap"
+    else:
+        ci_low = ci_high = None
+        ci_status = "unavailable_fewer_than_two_clusters"
     cell_means = {
         cell: {
             "mean": round(sum(values) / len(values), 6) if values else 0.0,
@@ -177,9 +183,10 @@ def analyze_context_interaction(
         "complete_cluster_count": len(cluster_means),
         "interaction_mean": round(interaction_mean, 6),
         "interaction_ci95": {
-            "low": round(ci_low, 6),
-            "high": round(ci_high, 6),
+            "low": None if ci_low is None else round(ci_low, 6),
+            "high": None if ci_high is None else round(ci_high, 6),
         },
+        "interaction_ci95_status": ci_status,
         "interaction_paired_permutation_pvalue": paired_permutation_pvalue(
             per_cluster_values
         ),
