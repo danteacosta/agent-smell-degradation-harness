@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -2116,3 +2116,27 @@ Decision impact: none on H1/H2, B0/B3, estimands or frozen material. No source c
 **Offline action (code and tests, not a literature claim).** The 2026-12-27 fix made `eval.analysis_report` report an unavailable interval below two intent clusters, but two sibling callers of `clustered_bootstrap_ci` still published a zero-width "interval" for a single cluster. `eval.context_interaction.analyze_context_interaction` now reports `interaction_ci95 = {"low": None, "high": None}` with `interaction_ci95_status = "unavailable_fewer_than_two_clusters"` (otherwise `"cluster_bootstrap"`), and `eval.prepilot._analysis` does the same for `E1_ci95` with `E1_ci95_status`. Two new tests in `tests/test_context_interaction.py` cover the single-cluster and two-cluster cases. The prepilot guard is defensive (the pre-pilot gate already requires at least twelve intents) and has no dedicated test because `_analysis` needs full provenance fixtures. The change affects diagnostic output only, not confirmatory estimands.
 
 **Human decision still open (timeline).** The ISSTA 2027 mandatory abstract is due 8 January 2027 (11 days); the readiness gate remains `no_go`. Submitting on exploratory evidence versus the section 13 alternatives is a decision for the author and advisor.
+
+## 2026-12-29 entry: process-oriented explainability for agentic entropy (one position preprint)
+
+Search and reading date: 2026-12-29. Two standard web searches (requirements smells and acceptance-criteria
+generation; requirement loss, constraint drift and provenance in coding agents) and the arXiv HTML rendering of
+2604.16323v2 through a summarising fetch tool (abstract, framework description, example; the paper has no data
+section). Deduplicated by arXiv ID: 2611.32374, 2608.21298, 2508.20744, 2611.07772, 2602.08887, 2607.01980,
+2606.25550, 2603.00822, 2603.03456, 2603.17104 and 2605.06445 are already in this matrix and were not re-scored.
+arXiv 2612.31933 was seen only as a search-listing title whose ID and "submitted 19 Dec 2026" date could not be
+confirmed; it is unread and unscored. No source isolating smelly input requirements as the cause of weaker
+generated acceptance criteria was found.
+
+| Source / status | Question, sample and method | Findings / limitations | Thesis, experiment, product and action | Credibility |
+| --- | --- | --- | --- | ---: |
+| Casserini, Facchini and Ferrario, [*Beyond the 'Diff': Addressing Agentic Entropy in Agentic Software Development*](https://arxiv.org/abs/2604.16323), arXiv preprint v2, April 2026; no peer-reviewed venue listed | Can a "process-oriented explainability" framework expose drift between what coding agents do and the intended architecture? Conceptual proposal: a machine-readable conformity structure, reasoning monitoring (tool calls, plans, observations) and a causal reasoning graph, with a hypothetical caching-layer example. No dataset, user study or experiment | No measured result; claims are conceptual. The cognitive-debt index is not operationalised, and the proposed deviation detector depends on the agent's stated intent, which may not reflect what it did (inference, not stated by the authors). | **Thesis:** none; context only, as a motivation-level statement that diff review misses process-level drift, and it must not support a claim that T1-T3 provenance detects condition loss. **Experiment:** none; the architectural-rule "conformity structure" resembles constraint-level tracking by `constraint_id`, but nothing here was tested. **Product:** supports the ICP/differentiation note that a trace graph alone is not an explanation of requirement-condition loss; its "Standardized Agentic Traces" future work overlaps with OpenTelemetry GenAI conventions already tracked. **Action:** none beyond this record. | 3/10: unreviewed position paper with no data or evaluation; useful as framing and vocabulary only. |
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material. No source contradicts a current decision.
+
+**Offline action (code and tests, not a literature claim).** `eval.confirmatory_report.clustered_pr_auc_delta`, the
+H2 B3-minus-baseline effect helper used by `eval.h2_detection` and `eval.temporal_comparison_report`, still coerced
+`draws` with `max(1, int(draws))`, so `draws=0`, `True`, `2.5` or `"10"` silently produced a one-draw (or truncated)
+bootstrap. It now validates `draws` with the same positive-integer guard as `protocol.paired_stats` and raises
+`ValueError("draws must be a positive integer ...")`. `tests/test_confirmatory_report.py` gains one test over six bad
+values. No provider calls; no change to defaults (2000 draws) or to any estimand.

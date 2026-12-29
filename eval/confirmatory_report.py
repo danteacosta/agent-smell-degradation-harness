@@ -8,6 +8,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from protocol.metrics import average_precision
+from protocol.paired_stats import _draw_count
 
 
 def shuffled_negative_control(scores: Sequence[float], labels: Sequence[int], *, seed: int = 0) -> dict[str, Any]:
@@ -33,6 +34,8 @@ def clustered_pr_auc_delta(
     seed: int = 0,
     max_degenerate_rate: float | None = None,
 ) -> dict[str, Any]:
+    # Reject draws=0/True/2.5/"10" instead of coercing them to a one-draw interval.
+    requested_draws = _draw_count(draws, "draws")
     if not (len(rows) == len(provenance_scores) == len(baseline_scores) == len(labels)):
         raise ValueError("H2 effect rows, scores, and labels must have equal length")
     groups: dict[str, list[int]] = defaultdict(list)
@@ -81,7 +84,6 @@ def clustered_pr_auc_delta(
     rng = random.Random(seed)
     bootstrap: list[float] = []
     degenerate = 0
-    requested_draws = max(1, int(draws))
     for _ in range(requested_draws):
         sampled_ids = [rng.choice(cluster_ids) for _ in cluster_ids]
         indices = [index for group in sampled_ids for index in groups[group]]
