@@ -169,3 +169,14 @@ def test_length_matched_control_reports_insufficient_pairs_and_rejects_bad_input
         length_matched_control([1.0], [0, 1], [1])
     with pytest.raises(ValueError):
         length_matched_control([1.0], [2], [1])
+
+
+def test_clustered_pr_auc_delta_rejects_non_positive_integer_draws() -> None:
+    import pytest
+
+    rows = [{"project_id": f"p{i % 3}"} for i in range(6)]
+    scores = [0.9, 0.1, 0.8, 0.2, 0.7, 0.3]
+    labels = [1, 0, 1, 0, 1, 0]
+    for bad in (0, -1, True, 2.5, "10", None):
+        with pytest.raises(ValueError, match="draws must be a positive integer"):
+            clustered_pr_auc_delta(rows, scores, scores, labels, draws=bad)
