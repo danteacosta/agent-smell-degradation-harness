@@ -2477,3 +2477,63 @@ gate. The real engineering candidate still returns no_go with 12 blockers,
 zero reviewed intents and zero qualified providers; no provider was called.
 Next dependency: authentic runtime/collector qualification after independent
 source/rubric review and explicit bounded runtime authorization.
+
+
+## 2026-12-30 review — ambiguous provider JSON and annotation validity
+
+Search date: 2026-12-30. Searched requirements smells/downstream generation,
+acceptance-criteria validation, agent/provenance evaluation and annotation
+reliability. Existing PROFES and requirements-generation hits were deduplicated.
+The following DOI/title was not yet present. Read the published abstract,
+methodology (datasets, prompt selection/ensemble, label extraction, precision),
+results, deployment recommendations and limitations; inspected Table 25's
+accuracy/coverage denominators. This is a new reading, not a newly published
+December paper.
+
+| Reference / year / venue / evidence status | Question; data/sample; method | Result; limitations/threats | Thesis; experiment; product; concrete action | Credibility (0–10) |
+| --- | --- | --- | --- | --- |
+| Hossain, Karip, Kabir, Shatabda and Islam, [Systematic Failure Analysis of Open-Weight LLM Annotators for Classification Tasks: Taxonomy, Uncertainty Signals, and Deployment Boundaries](https://aclanthology.org/2026.emnlp-main.2037.pdf), 2026, EMNLP main proceedings, DOI [10.18653/2026.emnlp-main.2037](https://doi.org/10.18653/2026.emnlp-main.2037); peer-reviewed conference paper. | When do accessible LLM annotators fail? 14 instruction-tuned 7–11B models, five base/instruct pairs, 51,189 instances across ten labeled classification datasets; fixed FP16, three prompt types with three samples each, hierarchical voting, label-space log-probabilities and error/calibration diagnostics. | Unanimity can improve selective accuracy but worsens it under shared bias; syntactically valid labels can remain wrong. Closed-label tasks, label wording, prompt-format confounding, model/precision scope and dataset weighting constrain transfer. Accuracy includes invalid outputs while macro-F1 uses valid-only outputs; denominators differ. | Thesis: no evidence of temporal condition-loss detection. Experiment: preserve independent human labels, frozen prompts, invalid-output accounting and explicit metric populations; do not auto-accept consensus labels or import routing cutoffs. Product: uncertainty-based escalation is a separately evaluable hypothesis. Action: add the protocol boundary and record the ECE tension below; no label taxonomy, estimator, cutoff or provider change. | 7: main-track review, broad public benchmark inputs and inspectable prompt/metric details; scope limits and the deployment/calibration tension reduce direct transfer and replication confidence. |
+
+### Tension retained for human methodological review
+
+Section 5.1 recommends ECE screening on an unlabeled probe set while describing
+a ground-truth-free pipeline. This review's methodological concern is that
+conventional ECE needs empirical correctness against reference labels; predicted
+confidence alone does not supply it. The paper's measured benchmark ECE values
+do not establish unlabeled deployment calibration. Do not adopt its ECE/LBI
+thresholds, task-specific P75 acceptance rule or human-workload claims for the
+thesis. A future auxiliary annotator/product study would require independently
+labeled development/calibration data and a separately evaluated coverage/risk
+policy. This does not silently resolve the authors' deployment claim.
+
+### Blocker reduced: provider response decoding could erase evidence
+
+Before: agents/staged_runtime.py parsed T1, T2 and terminal responses using
+last-member-wins JSON decoding. Duplicate constraint, check or criterion names
+could silently replace supplied values before schema or substantive validation.
+This is separate from the previously hardened annotation-input loader.
+
+Action: reject decoded duplicate object members at every nesting depth using
+an object-pairs hook, including escaped-equivalent names and repeated identical
+values. Preserve existing unambiguous JSON/fenced/prose wrappers and repeated
+field names in separate objects. The error message exposes no response content.
+
+Verification: 11 regression cases fail on the old decoder (eight parser cases
+and three complete staged executions). Fifteen new cases cover rejection,
+valid controls and recovery through the existing explicitly configured retry
+policy. With the default one-attempt policy, an invalid response stops before
+requesting a later stage; an invalid terminal response returns no execution.
+Earlier emitted T1/T2/T3 checkpoints are not erased when T4 fails.
+All 92 affected runtime/context/atomic-obligation/checkpoint/freeze tests pass.
+Only agents/staged_runtime.py changes in the candidate freeze inventory.
+
+After: this source of silent decoder-side replacement is rejected. It does not
+prove semantic correctness, detect duplication already lost upstream, or audit
+all response extraction ambiguities or retry-cost capture. An admissibility/
+format failure is not automatically a scientific condition-loss label. Runtime
+qualification must inspect the whole capture path and predeclared attempt/
+missingness policy. Real readiness remains no_go: 12 blockers, zero reviewed
+intents, zero qualified providers, unchanged 144-episode engineering plan.
+Human corpus/rubric review, authentic two-provider qualification and bounded
+runtime authorization remain dependencies. No real provider was called and
+no private Drive content, approvals or scientific labels were published.

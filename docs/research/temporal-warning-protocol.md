@@ -1884,3 +1884,44 @@ condition-loss labels distinct. Preserve repeated runs and their original
 identities; do not report a recovery-selected archive as stochastic replication.
 No score, label source, comparator, endpoint, H1/H2 definition or primary task
 is changed. The existing matrix records the assessment and remaining limits.
+
+
+## 2026-12-30 — unambiguous provider responses and annotation boundaries
+
+The staged runtime rejects duplicate decoded JSON object members before T1,
+T2 or terminal response validation, including nested objects, escape-equivalent
+names and identical duplicate values. This prevents silent last-member-wins
+replacement inside the measurement instrument. Existing valid wrappers and
+distinct objects with the same field names remain supported.
+
+The existing explicit stage-attempt limit is unchanged: default rejection
+stops the stage and does not request a later stage; a configured retry may
+recover on a subsequent unambiguous response. Do not erase already emitted
+checkpoints or classify a failed T4 response as missing earlier execution.
+This change does not add raw-failure archival or complete retry-cost accounting;
+those remain separate collection-qualification concerns.
+
+Eleven regressions reproduced old-decoder acceptance. Fifteen new cases and
+the affected runtime/context/atomic-obligation/checkpoint/freeze suites pass
+92 tests. Refresh only the staged-runtime module digest; the manifest remains
+candidate. This rejects one apparatus ambiguity, not all semantic leakage or
+condition loss. Do not manufacture scientific labels from parser exceptions.
+
+### Consensus and calibration require separate validity evidence
+
+[Hossain et al., EMNLP 2026](https://doi.org/10.18653/2026.emnlp-main.2037)
+find that prompt unanimity can retain systematic annotation errors. Their
+fixed-label classification, extraction rules and valid-only macro-F1 population
+do not validate this thesis's independent condition-loss labels or metric
+denominators. Keep invalid/admission failures distinct from semantic verdicts;
+report coverage and missingness under the frozen policy rather than silently
+dropping difficult outputs.
+
+The paper's proposed unlabeled ECE screening is a methodological tension:
+conventional empirical calibration error needs independently referenced
+correctness. Record that limitation rather than treating confidence as verified
+calibration. Do not import its screening/routing thresholds or replace blinded
+human annotation with unanimity. Any auxiliary automated-annotation or product
+routing experiment requires a separate human decision and labeled calibration
+evaluation before adoption. H1/H2, B0/B3, the primary task and project grouping
+are unchanged; the full assessment is in the existing literature matrix.

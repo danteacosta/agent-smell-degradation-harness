@@ -57,6 +57,15 @@ def _now_iso(clock: Clock) -> str:
     return value.isoformat()
 
 
+def _unique_response_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("provider response contains duplicate JSON object members")
+        result[key] = value
+    return result
+
+
 def _json_object(text: str) -> dict[str, Any]:
     candidate = text.strip()
     fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", candidate, re.DOTALL)
@@ -66,7 +75,7 @@ def _json_object(text: str) -> dict[str, Any]:
         start, end = candidate.find("{"), candidate.rfind("}")
         if start >= 0 and end > start:
             candidate = candidate[start : end + 1]
-    parsed = json.loads(candidate)
+    parsed = json.loads(candidate, object_pairs_hook=_unique_response_object)
     if not isinstance(parsed, dict):
         raise ValueError("provider response must be a JSON object")
     return parsed
