@@ -15,7 +15,21 @@ def shuffled_negative_control(scores: Sequence[float], labels: Sequence[int], *,
     """Report a deterministic label-independent control for leakage checks."""
     shuffled = list(scores)
     random.Random(seed).shuffle(shuffled)
-    return {"control": "shuffled_scores", "seed": seed, "pr_auc": average_precision(shuffled, labels), "n": len(labels)}
+    pr_auc = average_precision(shuffled, labels)
+    positives = sum(1 for label in labels if label == 1)
+    n = len(labels)
+    # A label-independent ranking has expected PR-AUC near prevalence, not 0.5 or 0;
+    # report prevalence so the control is read against the right reference, and flag
+    # the no-positive case where average_precision returns 0.0 only by convention.
+    return {
+        "control": "shuffled_scores",
+        "seed": seed,
+        "pr_auc": pr_auc,
+        "n": n,
+        "positives": positives,
+        "prevalence": (positives / n) if n else None,
+        "pr_auc_defined": positives > 0,
+    }
 
 
 def ablation_pr_auc(scores_by_family: Mapping[str, Sequence[float]], labels: Sequence[int]) -> dict[str, float]:

@@ -16,3 +16,15 @@ def test_ablation_report_is_explicit_for_each_family():
     report = ablation_pr_auc(scores, labels)
     assert set(report) == set(scores)
     assert all(0.0 <= value <= 1.0 for value in report.values())
+
+
+def test_shuffled_negative_control_reports_prevalence_and_undefined_case():
+    scores = [0.9, 0.8, 0.2, 0.1]
+    result = shuffled_negative_control(scores, [1, 0, 0, 0], seed=3)
+    assert result["positives"] == 1
+    assert result["prevalence"] == 0.25
+    assert result["pr_auc_defined"] is True
+    none = shuffled_negative_control(scores, [0, 0, 0, 0], seed=3)
+    assert none["pr_auc_defined"] is False
+    assert none["pr_auc"] == 0.0
+    assert shuffled_negative_control([], [], seed=3)["prevalence"] is None
