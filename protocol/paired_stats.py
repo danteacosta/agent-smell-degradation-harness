@@ -99,6 +99,11 @@ def clustered_bootstrap_ci(
 
     Each intent contributes one cluster mean per draw, so five replications of
     one intent cannot masquerade as five independent observations.
+
+    Callers must check for at least two non-empty clusters first: an empty
+    mapping returns ``(0.0, 0.0)`` and a single cluster resamples to itself, so
+    both yield a zero-width "interval" that is not uncertainty evidence.  Report
+    an ``unavailable_*`` status instead, as the in-repo callers do.
     """
 
     draws = _draw_count(n_boot, "n_boot")
