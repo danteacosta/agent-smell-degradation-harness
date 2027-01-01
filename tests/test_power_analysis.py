@@ -89,3 +89,26 @@ def test_h2_precision_rejects_simulations_that_can_resample_one_class():
         + result["bootstrap_degenerate_support_simulations"]
     )
     assert result["estimated_margin_power"] == result["supported_simulations"] / 20
+
+
+def test_sign_flip_power_rejects_malformed_parameters():
+    import pytest
+
+    from protocol.power import estimate_sign_flip_power
+
+    bad = [
+        {"simulations": True},
+        {"simulations": 2.5},
+        {"simulations": "10"},
+        {"n_clusters": 3.5},
+        {"monte_carlo_draws": 0},
+        {"standardized_effect": float("nan")},
+        {"standardized_effect": float("inf")},
+        {"standardized_effect": True},
+        {"alpha": float("nan")},
+        {"alpha": True},
+    ]
+    for kwargs in bad:
+        with_defaults = {"simulations": 5, **kwargs}
+        with pytest.raises(ValueError):
+            estimate_sign_flip_power(**with_defaults)

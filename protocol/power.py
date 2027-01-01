@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import random
 from typing import Any, Sequence
 
@@ -26,10 +27,13 @@ def _sign_flip_pvalue(values: list[float], *, rng: random.Random, max_exact_clus
 
 
 def estimate_sign_flip_power(*, n_clusters: int = 12, standardized_effect: float = 0.5, alpha: float = 0.05, simulations: int = 2000, seed: int = 0, monte_carlo_draws: int = 20_000) -> dict[str, Any]:
-    if n_clusters < 3 or simulations < 1 or not 0 < alpha < 1:
+    for name, value in (("n_clusters", n_clusters), ("simulations", simulations), ("monte_carlo_draws", monte_carlo_draws)):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError(f"{name} must be a positive integer, got {value!r}")
+    if n_clusters < 3 or not isinstance(alpha, (int, float)) or isinstance(alpha, bool) or not 0 < alpha < 1:
         raise ValueError("invalid power-analysis dimensions")
-    if standardized_effect < 0:
-        raise ValueError("standardized_effect must be non-negative")
+    if isinstance(standardized_effect, bool) or not isinstance(standardized_effect, (int, float)) or not math.isfinite(standardized_effect) or standardized_effect < 0:
+        raise ValueError("standardized_effect must be a finite non-negative number")
     rng, rejected, method = random.Random(seed), 0, "exact"
     for _ in range(simulations):
         values = [rng.gauss(standardized_effect, 1.0) for _ in range(n_clusters)]
