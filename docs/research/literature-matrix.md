@@ -1,6 +1,6 @@
 # Literature matrix
 
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 Canonical policy: deduplicate by DOI, then by normalized title. A source enters this
 matrix only after its abstract and the relevant method, results, and limitations
 have been read. Product-only sources must not support scientific claims.
@@ -2184,3 +2184,17 @@ Decision impact: none on H1/H2, B0/B3, estimands or frozen material. No source c
 **Offline action (code and tests, not a literature claim).** `protocol.power.estimate_sign_flip_power` (the H1 power simulation) accepted `simulations=True`, `2.5` or `"10"`, a non-integer `n_clusters`, `monte_carlo_draws=0`, and `standardized_effect=nan` or `inf`, producing silently degenerate power estimates. It now requires positive integers for `n_clusters`, `simulations` and `monte_carlo_draws`, and a finite non-negative numeric effect and numeric `alpha`; defaults and estimands are unchanged. `tests/test_power_analysis.py` gains one test over ten bad values. The candidate freeze manifest hash for `protocol/power.py` was regenerated (`make freeze-candidate`; candidate status only). No provider calls.
 
 **Human decision still open (timeline, urgent).** The ISSTA 2027 mandatory abstract is due Fri 8 January 2027 (7 days); the full paper is due 11 January. The readiness gate remains `no_go` (no frozen corpus, labels, second provider or blinded reviews), so no confirmatory H1/H2 result can exist by then. Decision 12 in `docs/preregistration/2026-11-07-pending-human-decisions.md` (advisor + Dante) must be made before the abstract deadline. Drive: "Proposta de Mestrado" last modified 2026-10-28, not editable through this connector (canEdit false).
+
+## 2027-01-02 entry: denial-aware causal provenance (one preprint, context only)
+
+Search and reading date: 2027-01-02. Two standard web searches (acceptance-criteria omission downstream; provenance tracing for constraint loss in agent traces) and two arXiv abstract-page fetches. Deduplicated by arXiv ID: 2606.04990, 2607.01236 and 2608.01000 are already in this matrix and were not re-scored. Only the abstract page of the scored source was read; method details and limitations sections were not inspected. No source detecting requirement or constraint loss along a T1-T3 trajectory was found (consistent with prior entries).
+
+| Source / status | Question, sample and method | Findings / limitations | Thesis, experiment, product and action | Credibility |
+| --- | --- | --- | --- | ---: |
+| Chinaei, [*Causality Laundering: Denial-Feedback Leakage in Tool-Calling LLM Agents*](https://arxiv.org/abs/2604.04035), arXiv preprint v1, 5 April 2026 (single author; no peer-reviewed venue listed) | Can a denied tool action still leak information through later benign calls? Agentic Reference Monitor over a provenance graph with field-level provenance, integrity lattice and counterfactual edges from denied actions; three attack scenarios | Reported: the monitor blocks the three scenarios that flat provenance misses, with sub-millisecond overhead. Limitations: three controlled scenarios, security rather than requirement-loss setting, no dataset described, abstract only read | Thesis: context only; it shows flat provenance can miss influence of non-executed events, an analogy for conditions dropped without any trace event, not evidence for H1/H2. Experiment: no change. Product: note that a monitoring product should record denied/omitted steps as events. Action: none beyond this record | 4 |
+
+Decision impact: none on H1/H2, B0/B3, estimands or frozen material. No source contradicts a current decision.
+
+**Offline action (code and tests, not a literature claim).** `protocol.irr.cohens_kappa` crashed with `TypeError` on mixed-type category labels (e.g. `1` and `"a"`) because categories were sorted directly; it now sorts by `repr` (order does not affect the result). Docstrings for `percent_agreement` and `cohens_kappa` now state that empty input returns 0.0 and that a single shared category returns 1.0 although kappa is undefined, so callers must require two observed categories before making reliability claims. `tests/test_irr.py` gains two tests pinning these conventions. Krippendorff alpha (the primary IRR path) is unchanged.
+
+**Human decision still open (timeline, urgent).** The ISSTA 2027 mandatory abstract is due Fri 8 January 2027 (6 days); the readiness gate remains `no_go`. Decision 12 in `docs/preregistration/2026-11-07-pending-human-decisions.md` must be made before the abstract deadline. Drive: "Proposta de Mestrado" last modified 2026-10-28, canEdit false through this connector; no Drive edit proposed.

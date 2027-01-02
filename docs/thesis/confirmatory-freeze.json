@@ -21,7 +21,7 @@
     "feature_plane/deployable.py": "bd43b233acc233579b3390bcc7e4dbe3eadfd698f9dd3a5735b07e2a31ab6412",
     "label_plane/annotation_protocol.py": "b0610722c9e2588a51916e931c37efabc9a92a1cdb497da71caf37eae8bbacc0",
     "label_plane/human_annotation/__init__.py": "b048886be6c9569885b79309b376f9d17370f5839ba21d720cf28a0d6cfcbca6",
-    "protocol/irr.py": "bbe356e50219a5c83a8cdbe30c27ae3701163efe32c0dde73c3cba3ea106da72",
+    "protocol/irr.py": "c888ee0c3e2d9e9f97c39c57512837ca5926c4a84bc3116c007f986d13ed81b6",
     "protocol/power.py": "eeb01091e366817ddc7b5e7813c60a504375396db95626cc1d9c20000e80aeb6",
     "tasks/annotation_rubric.json": "d9159fc6b5023496cef05e16ce5a73b4f7a2d4901eb0747c41a1bbb3c60b7171"
   }
