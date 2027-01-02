@@ -30,6 +30,7 @@ def load_annotations(path: Path | str) -> list[dict[str, str]]:
 
 
 def percent_agreement(y1: list[Any], y2: list[Any]) -> float:
+    """Raw agreement. Empty input returns 0.0 by convention (no evidence, not disagreement)."""
     if len(y1) != len(y2):
         raise ValueError("label lists must have equal length")
     if not y1:
@@ -39,13 +40,20 @@ def percent_agreement(y1: list[Any], y2: list[Any]) -> float:
 
 
 def cohens_kappa(y1: list[Any], y2: list[Any]) -> float:
+    """Cohen's kappa for two raters.
+
+    Conventions, not evidence: empty input returns 0.0, and two raters who both
+    use one identical category (expected agreement 1.0) return 1.0 although
+    kappa is undefined there. Callers making reliability claims must require
+    at least two observed categories. Mixed-type categories are supported.
+    """
     if len(y1) != len(y2):
         raise ValueError("label lists must have equal length")
     n = len(y1)
     if n == 0:
         return 0.0
 
-    categories = sorted(set(y1) | set(y2))
+    categories = sorted(set(y1) | set(y2), key=repr)  # repr keeps mixed-type labels sortable
     observed = sum(a == b for a, b in zip(y1, y2, strict=True)) / n
     expected = 0.0
     for category in categories:

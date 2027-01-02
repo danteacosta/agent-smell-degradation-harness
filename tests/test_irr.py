@@ -269,3 +269,14 @@ def test_bootstrap_rejects_non_integer_replicate_counts():
     for bad in (True, 10.5, "100", 0, -3):
         with pytest.raises(ValueError, match="n_bootstrap must be a positive integer"):
             bootstrap_krippendorff_alpha([[0, 1], [0, 1]], n_bootstrap=bad)
+
+
+def test_kappa_documented_conventions_are_pinned():
+    assert cohens_kappa([], []) == 0.0
+    assert percent_agreement([], []) == 0.0
+    # single shared category: kappa is undefined; the convention is 1.0 when raters agree
+    assert cohens_kappa(["a", "a"], ["a", "a"]) == 1.0
+
+
+def test_kappa_accepts_mixed_type_categories():
+    assert cohens_kappa([1, "a", 1, "a"], [1, "a", "a", "a"]) == pytest.approx(0.5)
